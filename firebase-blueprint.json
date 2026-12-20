@@ -1,0 +1,168 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile and RBAC role assignment.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "access": { "type": "string", "enum": ["Pengguna", "Pemantau", "Admin Utama"] },
+        "staffId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "access", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Explicitly granted Admin Utama UID registry.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "grantedAt"]
+    },
+    "StaffMember": {
+      "title": "StaffMember",
+      "description": "School teacher or administrative staff master record (non-contact public-to-school metadata).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "username": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "niy": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "role": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "unit": { "type": "string", "enum": ["Guru", "Tata Usaha"] },
+        "access": { "type": "string", "enum": ["Pengguna", "Pemantau", "Admin Utama"] },
+        "jamMasuk": { "type": "string", "maxLength": 20 },
+        "jamPulang": { "type": "string", "maxLength": 20 },
+        "hadirCount": { "type": "number" },
+        "telatCount": { "type": "number" },
+        "izinCount": { "type": "number" },
+        "lastScan": { "type": "string", "maxLength": 30 },
+        "todayStatus": { "type": "string", "enum": ["Tepat Waktu", "Terlambat", "Tugas Dinas", "Izin Sakit", "Izin Pribadi", "Belum Absen"] },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "username", "niy", "role", "unit", "access", "jamMasuk", "jamPulang", "hadirCount", "telatCount", "izinCount", "lastScan", "todayStatus", "ownerUid", "updatedAt"]
+    },
+    "StaffContact": {
+      "title": "StaffContact",
+      "description": "Isolated PII contact info for a staff member.",
+      "type": "object",
+      "properties": {
+        "phone": { "type": "string", "maxLength": 30 },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["phone", "ownerUid", "updatedAt"]
+    },
+    "SchoolSettings": {
+      "title": "SchoolSettings",
+      "description": "Global kiosk theme, session, schedule cutoff, and role permissions.",
+      "type": "object",
+      "properties": {
+        "jamMasukStart": { "type": "string", "pattern": "^[0-2][0-9]:[0-5][0-9]$", "maxLength": 5 },
+        "batasTelat": { "type": "string", "pattern": "^[0-2][0-9]:[0-5][0-9]$", "maxLength": 5 },
+        "jamPulangStart": { "type": "string", "pattern": "^[0-2][0-9]:[0-5][0-9]$", "maxLength": 5 },
+        "jamPulangEnd": { "type": "string", "pattern": "^[0-2][0-9]:[0-5][0-9]$", "maxLength": 5 },
+        "soundEnabled": { "type": "boolean" },
+        "primaryAdminName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "totalSchoolStaff": { "type": "number" },
+        "kioskSession": { "type": "string", "enum": ["masuk", "pulang"] },
+        "kioskTheme": { "type": "string", "enum": ["standar", "hijau-kontras", "marun-emas", "mode-gelap"] },
+        "rolePermissions": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["jamMasukStart", "batasTelat", "jamPulangStart", "jamPulangEnd", "soundEnabled", "primaryAdminName", "totalSchoolStaff", "kioskSession", "kioskTheme", "rolePermissions", "updatedAt"]
+    },
+    "AttendanceLog": {
+      "title": "AttendanceLog",
+      "description": "Immutable QR scan attendance record.",
+      "type": "object",
+      "properties": {
+        "staffId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "role": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "unit": { "type": "string", "enum": ["Guru", "Tata Usaha"] },
+        "time": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "dateLabel": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "status": { "type": "string", "enum": ["Tepat Waktu", "Terlambat"] },
+        "session": { "type": "string", "enum": ["masuk", "pulang"] },
+        "lokasi": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "sessionCode": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["staffId", "name", "role", "unit", "time", "dateLabel", "status", "session", "lokasi", "sessionCode", "ownerUid", "createdAt"]
+    },
+    "LeaveRequest": {
+      "title": "LeaveRequest",
+      "description": "Leave/sick/official duty request with approval status.",
+      "type": "object",
+      "properties": {
+        "staffId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "type": { "type": "string", "enum": ["Tugas Dinas", "Izin Sakit", "Izin Pribadi"] },
+        "note": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "dateLabel": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "status": { "type": "string", "enum": ["Menunggu", "Disetujui", "Ditolak"] },
+        "unit": { "type": "string", "enum": ["Guru", "Tata Usaha"] },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["staffId", "name", "type", "note", "dateLabel", "status", "unit", "ownerUid", "createdAt", "updatedAt"]
+    },
+    "KioskState": {
+      "title": "KioskState",
+      "description": "Active rotating QR code published by the Admin Utama Kiosk tablet for cross-device scan validation.",
+      "type": "object",
+      "properties": {
+        "sessionCode": { "type": "string", "minLength": 6, "maxLength": 40 },
+        "session": { "type": "string", "enum": ["masuk", "pulang"] },
+        "expiresAtMs": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sessionCode", "session", "expiresAtMs", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Authenticated user profile and RBAC role document (PII isolated to owner/admin)."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Explicit Admin Utama UID allowlist."
+    },
+    "/staff/{staffId}": {
+      "schema": { "$ref": "#/entities/StaffMember" },
+      "description": "Master teacher and TU staff metadata."
+    },
+    "/staff/{staffId}/private/contact": {
+      "schema": { "$ref": "#/entities/StaffContact" },
+      "description": "Isolated PII contact phone number for staff member."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SchoolSettings" },
+      "description": "School schedule rules, sound toggle, kiosk session/theme, and permissions."
+    },
+    "/attendance_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AttendanceLog" },
+      "description": "Immutable QR attendance logs created by authenticated staff or admin."
+    },
+    "/leave_requests/{leaveId}": {
+      "schema": { "$ref": "#/entities/LeaveRequest" },
+      "description": "Leave requests submitted by teachers and approved/rejected by admin/principal."
+    },
+    "/kiosk_state/{stateId}": {
+      "schema": { "$ref": "#/entities/KioskState" },
+      "description": "Active rotating Kiosk QR state published by Admin Utama and read by verified school devices."
+    }
+  }
+}

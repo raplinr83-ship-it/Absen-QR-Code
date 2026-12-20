@@ -1,0 +1,320 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Riwayat Absensi — SDIT Al Izzah Pohuwato</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="890c29086a349d99===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'gold-accent': '#C89316',
+        'on-gold-accent': '#1A1C16',
+        'success': '#1E6B3A',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#2A4900',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#3F6212',
+        'light-on-primary-container': '#B2DD7F',
+        'light-secondary': '#B6191A',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFDAD6',
+        'light-on-secondary-container': '#93000B',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F4F7F4',
+        'light-on-background': '#1A1C16',
+        'light-surface': '#F9FAEF',
+        'light-surface-dim': '#DADBD0',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F4E9',
+        'light-surface-container': '#EEEFE4',
+        'light-surface-container-high': '#E8E9DE',
+        'light-surface-container-highest': '#E2E3D9',
+        'light-on-surface': '#1A1C16',
+        'light-surface-variant': '#E0E5D2',
+        'light-on-surface-variant': '#43493B',
+        'light-outline': '#74796A',
+        'light-outline-variant': '#C4C9B7',
+        'light-inverse-surface': '#2F312A',
+        'light-inverse-on-surface': '#F1F2E7',
+        'dark-primary': '#A9D477',
+        'dark-on-primary': '#1E3700',
+        'dark-primary-container': '#3F6212',
+        'dark-on-primary-container': '#B2DD7F',
+        'dark-secondary': '#FFB4AB',
+        'dark-on-secondary': '#690005',
+        'dark-secondary-container': '#A0010D',
+        'dark-on-secondary-container': '#FFA99F',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#12140E',
+        'dark-on-background': '#E2E3D9',
+        'dark-surface': '#12140E',
+        'dark-surface-dim': '#12140E',
+        'dark-surface-bright': '#383A33',
+        'dark-surface-container-lowest': '#0D0F09',
+        'dark-surface-container-low': '#1A1C16',
+        'dark-surface-container': '#1E201A',
+        'dark-surface-container-high': '#282B24',
+        'dark-surface-container-highest': '#33362E',
+        'dark-on-surface': '#E2E3D9',
+        'dark-surface-variant': '#43493B',
+        'dark-on-surface-variant': '#C4C9B7',
+        'dark-outline': '#8D9383',
+        'dark-outline-variant': '#43493B',
+        'dark-inverse-surface': '#E2E3D9',
+        'dark-inverse-on-surface': '#2F312A',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Sora"', 'sans-serif'],
+        'headline': ['"Sora"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+        'mono': ['"Fira Code"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'mono-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Fira+Code:wght@500;600&amp;family=Sora:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+
+  <div class="min-h-screen flex flex-col max-w-[430px] mx-auto pb-20">
+
+    <!-- Header Atas -->
+    <header class="px-gutter-md py-gutter-md bg-light-surface-container-lowest border-b border-light-outline-variant flex items-center justify-between gap-gutter-sm sticky top-0 z-10">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-10 h-10 rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-xs flex items-center justify-center shrink-0">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDhIFa3GSTW31WeDegBafHAfFbvQA0tdL05YFBHmaYURBn2-9RRsjNPI_9oF0kD6hQhcQNrg1cIP1W8eqGTEj0lOpyAxzKv60tMZgTAOgNFfvttDpCYZDEHFq4Q_VKJKwmv6lNIQFzbvMy5x6DaxVQnhRsAvy2_u84MpxUN7nMKe13m8OIRiN9MuxgrmabAAkyoiQDou1a2HqjpsPTq7qcyrj2hBvs-Rt4UFMjh_jNLV-zhTh0r6KfexxA" alt="Logo SDIT Al Izzah Pohuwato" class="w-full h-full object-contain" data-stitch-original-src="a3e6b12455133bef===../../uploads/logo-sd-957a9b.png">
+        </div>
+        <div class="flex flex-col">
+          <h1 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">
+            Riwayat Absensi
+          </h1>
+          <span class="font-body text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">
+            SDIT Al Izzah Pohuwato
+          </span>
+        </div>
+      </div>
+
+      <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface">
+        <span class="material-symbols-outlined text-label-sm" aria-hidden="true">calendar_month</span>
+        <span class="font-body text-label-sm" data-design-text-token="label-sm">Des 2026</span>
+      </span>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="flex-1 px-gutter-md py-gutter-lg flex flex-col gap-gutter-lg">
+
+      <!-- Ringkasan Bulan Berjalan -->
+      <section class="grid grid-cols-3 gap-gutter-sm items-stretch">
+        <!-- COMPONENT: card-metric -->
+        <article data-component-id="card-metric" data-component-type="card" data-component-variant="filled" class="h-full bg-light-surface-container-lowest text-light-on-surface rounded-lg border border-light-outline-variant p-gutter-md flex flex-col items-center justify-center gap-gutter-xs text-center">
+          <span class="font-headline text-headline-md text-light-primary tabular-nums" data-design-text-token="headline-md">18</span>
+          <span class="font-body text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Hadir</span>
+        </article>
+
+        <!-- COMPONENT: card-metric -->
+        <article data-component-id="card-metric" data-component-type="card" data-component-variant="filled" class="h-full bg-light-surface-container-lowest text-light-on-surface rounded-lg border border-light-outline-variant p-gutter-md flex flex-col items-center justify-center gap-gutter-xs text-center">
+          <span class="font-headline text-headline-md text-warning tabular-nums" data-design-text-token="headline-md">1</span>
+          <span class="font-body text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Terlambat</span>
+        </article>
+
+        <!-- COMPONENT: card-metric -->
+        <article data-component-id="card-metric" data-component-type="card" data-component-variant="filled" class="h-full bg-light-surface-container-lowest text-light-on-surface rounded-lg border border-light-outline-variant p-gutter-md flex flex-col items-center justify-center gap-gutter-xs text-center">
+          <span class="font-headline text-headline-md text-light-on-surface-variant tabular-nums" data-design-text-token="headline-md">0</span>
+          <span class="font-body text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Izin</span>
+        </article>
+      </section>
+
+      <!-- Filter Status & Periode -->
+      <section class="flex items-center justify-between gap-gutter-sm">
+        <div class="inline-flex p-gutter-xs rounded-lg bg-light-surface-container border border-light-outline-variant" role="group" aria-label="Filter status kehadiran">
+          <button type="button" onclick="setStatusFilter(&#39;semua&#39;)" data-status="semua" class="status-btn px-gutter-sm py-gutter-xs rounded-md bg-light-surface-container-lowest text-light-on-surface font-body text-label-sm border border-light-outline-variant">
+            Semua
+          </button>
+          <button type="button" onclick="setStatusFilter(&#39;Tepat Waktu&#39;)" data-status="Tepat Waktu" class="status-btn px-gutter-sm py-gutter-xs rounded-md text-light-on-surface-variant hover:text-light-on-surface font-body text-label-sm">
+            Tepat Waktu
+          </button>
+          <button type="button" onclick="setStatusFilter(&#39;Terlambat&#39;)" data-status="Terlambat" class="status-btn px-gutter-sm py-gutter-xs rounded-md text-light-on-surface-variant hover:text-light-on-surface font-body text-label-sm">
+            Terlambat
+          </button>
+        </div>
+
+        <span class="font-body text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">
+          19 Hari Kerja
+        </span>
+      </section>
+
+      <!-- Daftar Riwayat Harian -->
+      <section id="history-list" class="flex flex-col gap-gutter-sm">
+        <!-- Diisi oleh skrip -->
+      </section>
+
+    </main>
+
+    <!-- Navigasi Bawah Mobile -->
+    <nav aria-label="Navigasi utama" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] bg-light-surface-container-lowest border-t border-light-outline-variant px-gutter-lg py-gutter-sm z-20">
+      <div class="grid grid-cols-3 gap-gutter-sm">
+        <a href="../scanner-qr/ScannerQR.html" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-light-on-surface-variant hover:text-light-on-surface">
+          <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">qr_code_scanner</span>
+          <span class="font-body text-label-sm" data-design-text-token="label-sm">Scan QR</span>
+        </a>
+        <a href="#" aria-current="page" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-light-primary">
+          <span class="material-symbols-outlined text-headline-sm" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">history</span>
+          <span class="font-body text-label-sm" data-design-text-token="label-sm">Riwayat</span>
+        </a>
+        <a href="../profil-guru/ProfilGuru.html" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-light-on-surface-variant hover:text-light-on-surface">
+          <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">person</span>
+          <span class="font-body text-label-sm" data-design-text-token="label-sm">Profil</span>
+        </a>
+      </div>
+    </nav>
+
+  </div>
+
+  <script>
+    const historyData = [
+      { date: "Selasa, 15 Des 2026", masuk: "07:11 WITA", pulang: "—", lokasi: "Lobi Utama", status: "Tepat Waktu" },
+      { date: "Senin, 14 Des 2026", masuk: "07:04 WITA", pulang: "14:35 WITA", lokasi: "Lobi Utama", status: "Tepat Waktu" },
+      { date: "Jumat, 11 Des 2026", masuk: "07:18 WITA", pulang: "11:45 WITA", lokasi: "Lobi Utama", status: "Terlambat" },
+      { date: "Kamis, 10 Des 2026", masuk: "06:57 WITA", pulang: "14:32 WITA", lokasi: "Lobi Utama", status: "Tepat Waktu" },
+      { date: "Rabu, 09 Des 2026", masuk: "07:02 WITA", pulang: "14:30 WITA", lokasi: "Lobi Utama", status: "Tepat Waktu" },
+      { date: "Selasa, 08 Des 2026", masuk: "06:55 WITA", pulang: "14:40 WITA", lokasi: "Lobi Utama", status: "Tepat Waktu" }
+    ];
+
+    let statusFilter = "semua";
+
+    function renderHistory() {
+      const container = document.getElementById("history-list");
+      const items = historyData.filter(item => statusFilter === "semua" || item.status === statusFilter);
+
+      container.innerHTML = items.map(item => {
+        const isLate = item.status === "Terlambat";
+        const badgeClass = isLate
+          ? "bg-warning-container text-on-warning-container"
+          : "bg-success-container text-on-success-container";
+        const iconName = isLate ? "schedule" : "check_circle";
+
+        return `
+          <article class="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-body text-title-md text-light-on-surface" data-design-text-token="title-md">${item.date}</span>
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full whitespace-nowrap ${badgeClass}">
+                <span class="material-symbols-outlined text-label-sm" aria-hidden="true">${iconName}</span>
+                <span class="font-body text-label-sm" data-design-text-token="label-sm">${item.status}</span>
+              </span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-gutter-sm pt-gutter-xs border-t border-light-outline-variant">
+              <div class="flex flex-col">
+                <span class="font-body text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Absen Masuk</span>
+                <span class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">${item.masuk}</span>
+              </div>
+              <div class="flex flex-col">
+                <span class="font-body text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Absen Pulang</span>
+                <span class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">${item.pulang}</span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function setStatusFilter(status) {
+      statusFilter = status;
+      document.querySelectorAll(".status-btn").forEach(btn => {
+        if (btn.dataset.status === status) {
+          btn.className = "status-btn px-gutter-sm py-gutter-xs rounded-md bg-light-surface-container-lowest text-light-on-surface font-body text-label-sm border border-light-outline-variant";
+        } else {
+          btn.className = "status-btn px-gutter-sm py-gutter-xs rounded-md text-light-on-surface-variant hover:text-light-on-surface font-body text-label-sm";
+        }
+      });
+      renderHistory();
+    }
+
+    renderHistory();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,6 @@
+{
+  "name": "Presensi QR — SDIT Al Izzah Pohuwato",
+  "description": "Sistem presensi QR Code terpadu untuk Guru, Tata Usaha, Kiosk Sekolah, dan Dashboard Rekap Admin SDIT Al Izzah Pohuwato.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": []
+}

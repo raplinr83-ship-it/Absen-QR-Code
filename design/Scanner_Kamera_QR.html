@@ -1,0 +1,324 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scanner Kamera QR — SDIT Al Izzah Pohuwato</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="890c29086a349d99===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'gold-accent': '#C89316',
+        'on-gold-accent': '#1A1C16',
+        'success': '#1E6B3A',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#2A4900',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#3F6212',
+        'light-on-primary-container': '#B2DD7F',
+        'light-secondary': '#B6191A',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFDAD6',
+        'light-on-secondary-container': '#93000B',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F4F7F4',
+        'light-on-background': '#1A1C16',
+        'light-surface': '#F9FAEF',
+        'light-surface-dim': '#DADBD0',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F4E9',
+        'light-surface-container': '#EEEFE4',
+        'light-surface-container-high': '#E8E9DE',
+        'light-surface-container-highest': '#E2E3D9',
+        'light-on-surface': '#1A1C16',
+        'light-surface-variant': '#E0E5D2',
+        'light-on-surface-variant': '#43493B',
+        'light-outline': '#74796A',
+        'light-outline-variant': '#C4C9B7',
+        'light-inverse-surface': '#2F312A',
+        'light-inverse-on-surface': '#F1F2E7',
+        'dark-primary': '#A9D477',
+        'dark-on-primary': '#1E3700',
+        'dark-primary-container': '#3F6212',
+        'dark-on-primary-container': '#B2DD7F',
+        'dark-secondary': '#FFB4AB',
+        'dark-on-secondary': '#690005',
+        'dark-secondary-container': '#A0010D',
+        'dark-on-secondary-container': '#FFA99F',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#12140E',
+        'dark-on-background': '#E2E3D9',
+        'dark-surface': '#12140E',
+        'dark-surface-dim': '#12140E',
+        'dark-surface-bright': '#383A33',
+        'dark-surface-container-lowest': '#0D0F09',
+        'dark-surface-container-low': '#1A1C16',
+        'dark-surface-container': '#1E201A',
+        'dark-surface-container-high': '#282B24',
+        'dark-surface-container-highest': '#33362E',
+        'dark-on-surface': '#E2E3D9',
+        'dark-surface-variant': '#43493B',
+        'dark-on-surface-variant': '#C4C9B7',
+        'dark-outline': '#8D9383',
+        'dark-outline-variant': '#43493B',
+        'dark-inverse-surface': '#E2E3D9',
+        'dark-inverse-on-surface': '#2F312A',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Sora"', 'sans-serif'],
+        'headline': ['"Sora"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+        'mono': ['"Fira Code"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'mono-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Fira+Code:wght@500;600&amp;family=Sora:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+
+  <div class="min-h-screen flex flex-col max-w-[430px] mx-auto pb-20">
+
+    <!-- Header Atas -->
+    <header class="px-gutter-md py-gutter-md bg-light-surface-container-lowest border-b border-light-outline-variant flex items-center justify-between gap-gutter-sm sticky top-0 z-10">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-10 h-10 rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-xs flex items-center justify-center shrink-0">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDhIFa3GSTW31WeDegBafHAfFbvQA0tdL05YFBHmaYURBn2-9RRsjNPI_9oF0kD6hQhcQNrg1cIP1W8eqGTEj0lOpyAxzKv60tMZgTAOgNFfvttDpCYZDEHFq4Q_VKJKwmv6lNIQFzbvMy5x6DaxVQnhRsAvy2_u84MpxUN7nMKe13m8OIRiN9MuxgrmabAAkyoiQDou1a2HqjpsPTq7qcyrj2hBvs-Rt4UFMjh_jNLV-zhTh0r6KfexxA" alt="Logo SDIT Al Izzah Pohuwato" class="w-full h-full object-contain" data-stitch-original-src="a3e6b12455133bef===../../uploads/logo-sd-957a9b.png">
+        </div>
+        <div class="flex flex-col">
+          <h1 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">
+            Scan QR Absensi
+          </h1>
+          <span class="font-body text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">
+            SDIT Al Izzah Pohuwato
+          </span>
+        </div>
+      </div>
+
+      <!-- COMPONENT: badge-success -->
+      <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container">
+        <span class="material-symbols-outlined text-label-sm" aria-hidden="true">schedule</span>
+        <span class="font-body text-label-sm" data-design-text-token="label-sm">Sesi Pagi</span>
+      </span>
+    </header>
+
+    <!-- Konten Utama Scanner -->
+    <main class="flex-1 px-gutter-md py-gutter-lg flex flex-col gap-gutter-lg">
+
+      <!-- Kartu Viewfinder Kamera -->
+      <!-- COMPONENT: card-elevated -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest text-light-on-surface rounded-xl border border-light-outline-variant p-gutter-md shadow-sm flex flex-col gap-gutter-md">
+        <!-- Area Kamera Simulasi -->
+        <div class="relative w-full aspect-square rounded-lg bg-dark-surface-container-low text-dark-on-surface overflow-hidden flex flex-col items-center justify-between p-gutter-md">
+          <!-- Kontrol Atas Kamera -->
+          <div class="w-full flex items-center justify-between gap-gutter-sm z-10">
+            <span id="camera-status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container-high text-dark-on-surface">
+              <span class="material-symbols-outlined text-label-sm text-dark-primary" aria-hidden="true">videocam</span>
+              <span class="font-body text-label-sm" data-design-text-token="label-sm">Kamera Siap</span>
+            </span>
+
+            <div class="flex items-center gap-gutter-xs">
+              <button type="button" id="btn-flash" onclick="toggleFlash()" aria-label="Nyalakan lampu kilat" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-dark-surface-container-high text-dark-on-surface hover:bg-dark-surface-bright transition-colors duration-state-change">
+                <span id="flash-icon" class="material-symbols-outlined text-title-md">flash_off</span>
+              </button>
+              <button type="button" onclick="toggleCamera()" aria-label="Ganti kamera" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-dark-surface-container-high text-dark-on-surface hover:bg-dark-surface-bright transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md">cameraswitch</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Bingkai Fokus QR -->
+          <div class="relative w-52 h-52 flex items-center justify-center">
+            <!-- Sudut Bingkai Emas -->
+            <div class="absolute top-0 left-0 w-8 h-8 border-t-4 border-l-4 border-gold-accent rounded-tl-md"></div>
+            <div class="absolute top-0 right-0 w-8 h-8 border-t-4 border-r-4 border-gold-accent rounded-tr-md"></div>
+            <div class="absolute bottom-0 left-0 w-8 h-8 border-b-4 border-l-4 border-gold-accent rounded-bl-md"></div>
+            <div class="absolute bottom-0 right-0 w-8 h-8 border-b-4 border-r-4 border-gold-accent rounded-br-md"></div>
+
+            <!-- Ikon Panduan Tengah -->
+            <div class="flex flex-col items-center gap-gutter-xs text-center px-gutter-md">
+              <span class="material-symbols-outlined text-headline-lg-mobile text-dark-on-surface-variant" aria-hidden="true">qr_code_2</span>
+              <span class="font-body text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">
+                Posisikan QR di dalam kotak
+              </span>
+            </div>
+          </div>
+
+          <!-- Keterangan Sesi di Bawah Viewfinder -->
+          <div class="w-full flex items-center justify-center">
+            <span class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">
+              07:12 WITA • Lobi Utama
+            </span>
+          </div>
+        </div>
+
+        <!-- Instruksi & Tombol Simulasi -->
+        <div class="flex flex-col gap-gutter-sm">
+          <p class="font-body text-body-md text-light-on-surface-variant text-center text-pretty" data-design-text-token="body-md">
+            Arahkan kamera ke kode QR pada layar kiosk sekolah untuk mencatat Absen Masuk.
+          </p>
+
+          <!-- COMPONENT: button-with-icon -->
+          <a href="../scan-berhasil/ScanBerhasil.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm min-h-[48px] rounded-md bg-light-primary text-light-on-primary font-body text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">qr_code_scanner</span>
+            <span data-design-text-token="label-lg">Simulasi Scan Berhasil</span>
+          </a>
+        </div>
+      </article>
+
+      <!-- Opsi Input Kode Sesi Manual -->
+      <section class="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex flex-col">
+            <h2 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">
+              Kendala Kamera?
+            </h2>
+            <p class="font-body text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">
+              Masukkan kode sesi yang tampil di bawah QR kiosk.
+            </p>
+          </div>
+          <button type="button" onclick="toggleManual()" class="px-gutter-sm py-gutter-xs rounded-md bg-light-surface-container border border-light-outline-variant font-body text-label-sm text-light-on-surface hover:bg-light-surface-container-high transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">Input Kode</span>
+          </button>
+        </div>
+
+        <form id="manual-form" class="hidden flex items-center gap-gutter-sm pt-gutter-xs" onsubmit="submitManualCode(event)">
+          <input type="text" id="manual-code-input" placeholder="Contoh: AIZ-PG-261215-0712" class="flex-1 min-h-[44px] px-gutter-sm rounded-md bg-light-surface-container-low border border-light-outline-variant font-mono text-mono-sm text-light-on-surface focus:border-light-primary focus:ring-light-primary">
+          <button type="submit" class="min-h-[44px] px-gutter-md rounded-md bg-light-primary text-light-on-primary font-body text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Kirim</span>
+          </button>
+        </form>
+      </section>
+
+    </main>
+
+    <!-- Navigasi Bawah Mobile -->
+    <nav aria-label="Navigasi utama" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] bg-light-surface-container-lowest border-t border-light-outline-variant px-gutter-lg py-gutter-sm z-20">
+      <div class="grid grid-cols-3 gap-gutter-sm">
+        <a href="#" aria-current="page" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-light-primary">
+          <span class="material-symbols-outlined text-headline-sm" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">qr_code_scanner</span>
+          <span class="font-body text-label-sm" data-design-text-token="label-sm">Scan QR</span>
+        </a>
+        <a href="../riwayat-absensi/RiwayatAbsensi.html" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-light-on-surface-variant hover:text-light-on-surface">
+          <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">history</span>
+          <span class="font-body text-label-sm" data-design-text-token="label-sm">Riwayat</span>
+        </a>
+        <a href="../profil-guru/ProfilGuru.html" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-light-on-surface-variant hover:text-light-on-surface">
+          <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">person</span>
+          <span class="font-body text-label-sm" data-design-text-token="label-sm">Profil</span>
+        </a>
+      </div>
+    </nav>
+
+  </div>
+
+  <script>
+    let flashOn = false;
+    let frontCam = false;
+
+    function toggleFlash() {
+      flashOn = !flashOn;
+      document.getElementById("flash-icon").textContent = flashOn ? "flash_on" : "flash_off";
+    }
+
+    function toggleCamera() {
+      frontCam = !frontCam;
+      const statusEl = document.getElementById("camera-status");
+      statusEl.querySelector("span:last-child").textContent = frontCam ? "Kamera Depan" : "Kamera Belakang";
+    }
+
+    function toggleManual() {
+      const form = document.getElementById("manual-form");
+      form.classList.toggle("hidden");
+    }
+
+    function submitManualCode(e) {
+      e.preventDefault();
+      window.location.href = "../scan-berhasil/ScanBerhasil.html";
+    }
+  </script>
+
+
+</body></html>

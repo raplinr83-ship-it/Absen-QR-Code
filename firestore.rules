@@ -1,0 +1,369 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerified() && request.auth.token.email == 'raplin.r83@admin.sd.belajar.id';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerified() && (
+          exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+          (exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+            get(/databases/$(database)/documents/users/$(request.auth.uid)).data.access == 'Admin Utama')
+        )
+      );
+    }
+
+    function isPrincipal() {
+      return isVerified() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.access == 'Pemantau';
+    }
+
+    function isOptionalString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isValidTimeHHMM(val) {
+      return val is string && val.size() == 5 && val.matches('^[0-2][0-9]:[0-5][0-9]$');
+    }
+
+    // Validation blueprints
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'access', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'displayName', 'access', 'staffId', 'createdAt', 'updatedAt']) &&
+        isValidId(data.uid) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 200 &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+        data.access in ['Pengguna', 'Pemantau', 'Admin Utama'] &&
+        isOptionalString(data, 'staffId', 128) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAdminRecord(data) {
+      return data.keys().hasAll(['uid', 'email', 'grantedAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'grantedAt']) &&
+        isValidId(data.uid) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 200 &&
+        data.grantedAt is timestamp;
+    }
+
+    function isValidStaffMember(data) {
+      return data.keys().hasAll([
+          'id', 'name', 'username', 'niy', 'role', 'unit', 'access',
+          'jamMasuk', 'jamPulang', 'hadirCount', 'telatCount', 'izinCount',
+          'lastScan', 'todayStatus', 'ownerUid', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'name', 'username', 'niy', 'role', 'unit', 'access',
+          'jamMasuk', 'jamPulang', 'hadirCount', 'telatCount', 'izinCount',
+          'lastScan', 'todayStatus', 'ownerUid', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 140 &&
+        data.username is string && data.username.size() >= 1 && data.username.size() <= 80 &&
+        data.niy is string && data.niy.size() >= 1 && data.niy.size() <= 40 &&
+        data.role is string && data.role.size() >= 1 && data.role.size() <= 100 &&
+        data.unit in ['Guru', 'Tata Usaha'] &&
+        data.access in ['Pengguna', 'Pemantau', 'Admin Utama'] &&
+        data.jamMasuk is string && data.jamMasuk.size() <= 20 &&
+        data.jamPulang is string && data.jamPulang.size() <= 20 &&
+        data.hadirCount is number && data.hadirCount >= 0 && data.hadirCount <= 366 &&
+        data.telatCount is number && data.telatCount >= 0 && data.telatCount <= 366 &&
+        data.izinCount is number && data.izinCount >= 0 && data.izinCount <= 366 &&
+        data.lastScan is string && data.lastScan.size() <= 30 &&
+        data.todayStatus in ['Tepat Waktu', 'Terlambat', 'Tugas Dinas', 'Izin Sakit', 'Izin Pribadi', 'Belum Absen'] &&
+        data.ownerUid is string && data.ownerUid.size() <= 128 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidStaffContact(data) {
+      return data.keys().hasAll(['phone', 'ownerUid', 'updatedAt']) &&
+        data.keys().hasOnly(['phone', 'ownerUid', 'updatedAt']) &&
+        data.phone is string && data.phone.size() <= 30 &&
+        data.ownerUid is string && data.ownerUid.size() <= 128 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidRolePermissions(perms) {
+      return perms is map &&
+        perms.keys().hasAll(['operator', 'kepalaSekolah', 'tataUsaha', 'guru']) &&
+        perms.keys().hasOnly(['operator', 'kepalaSekolah', 'tataUsaha', 'guru']) &&
+        perms.operator is bool &&
+        perms.kepalaSekolah is bool &&
+        perms.tataUsaha is bool &&
+        perms.guru is bool;
+    }
+
+    function isValidSchoolSettings(data) {
+      return data.keys().hasAll([
+          'jamMasukStart', 'batasTelat', 'jamPulangStart', 'jamPulangEnd',
+          'soundEnabled', 'primaryAdminName', 'totalSchoolStaff',
+          'kioskSession', 'kioskTheme', 'rolePermissions', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'jamMasukStart', 'batasTelat', 'jamPulangStart', 'jamPulangEnd',
+          'soundEnabled', 'primaryAdminName', 'totalSchoolStaff',
+          'kioskSession', 'kioskTheme', 'rolePermissions', 'updatedAt'
+        ]) &&
+        isValidTimeHHMM(data.jamMasukStart) &&
+        isValidTimeHHMM(data.batasTelat) &&
+        isValidTimeHHMM(data.jamPulangStart) &&
+        isValidTimeHHMM(data.jamPulangEnd) &&
+        data.soundEnabled is bool &&
+        data.primaryAdminName is string && data.primaryAdminName.size() >= 1 && data.primaryAdminName.size() <= 120 &&
+        data.totalSchoolStaff is number && data.totalSchoolStaff >= 1 && data.totalSchoolStaff <= 1000 &&
+        data.kioskSession in ['masuk', 'pulang'] &&
+        data.kioskTheme in ['standar', 'hijau-kontras', 'marun-emas', 'mode-gelap'] &&
+        isValidRolePermissions(data.rolePermissions) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAttendanceLog(data) {
+      return data.keys().hasAll([
+          'staffId', 'name', 'role', 'unit', 'time', 'dateLabel',
+          'status', 'session', 'lokasi', 'sessionCode', 'ownerUid', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'staffId', 'name', 'role', 'unit', 'time', 'dateLabel',
+          'status', 'session', 'lokasi', 'sessionCode', 'ownerUid', 'createdAt'
+        ]) &&
+        isValidId(data.staffId) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 140 &&
+        data.role is string && data.role.size() >= 1 && data.role.size() <= 100 &&
+        data.unit in ['Guru', 'Tata Usaha'] &&
+        data.time is string && data.time.size() >= 1 && data.time.size() <= 20 &&
+        data.dateLabel is string && data.dateLabel.size() >= 1 && data.dateLabel.size() <= 40 &&
+        data.status in ['Tepat Waktu', 'Terlambat'] &&
+        data.session in ['masuk', 'pulang'] &&
+        data.lokasi is string && data.lokasi.size() >= 1 && data.lokasi.size() <= 60 &&
+        data.sessionCode is string && data.sessionCode.size() >= 1 && data.sessionCode.size() <= 40 &&
+        isValidId(data.ownerUid) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidLeaveRequest(data) {
+      return data.keys().hasAll([
+          'staffId', 'name', 'type', 'note', 'dateLabel',
+          'status', 'unit', 'ownerUid', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'staffId', 'name', 'type', 'note', 'dateLabel',
+          'status', 'unit', 'ownerUid', 'createdAt', 'updatedAt'
+        ]) &&
+        data.staffId is string && data.staffId.size() <= 128 &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 140 &&
+        data.type in ['Tugas Dinas', 'Izin Sakit', 'Izin Pribadi'] &&
+        data.note is string && data.note.size() >= 1 && data.note.size() <= 400 &&
+        data.dateLabel is string && data.dateLabel.size() >= 1 && data.dateLabel.size() <= 40 &&
+        data.status in ['Menunggu', 'Disetujui', 'Ditolak'] &&
+        data.unit in ['Guru', 'Tata Usaha'] &&
+        isValidId(data.ownerUid) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidKioskState(data) {
+      return data.keys().hasAll(['sessionCode', 'session', 'expiresAtMs', 'updatedAt']) &&
+        data.keys().hasOnly(['sessionCode', 'session', 'expiresAtMs', 'updatedAt']) &&
+        data.sessionCode is string && data.sessionCode.size() >= 6 && data.sessionCode.size() <= 40 &&
+        data.session in ['masuk', 'pulang'] &&
+        data.expiresAtMs is number && data.expiresAtMs >= 0 &&
+        data.updatedAt is timestamp;
+    }
+
+    // /users/{userId}
+    match /users/{userId} {
+      allow get: if isVerified() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerified() &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming()) &&
+        request.auth.uid == userId &&
+        incoming().uid == request.auth.uid &&
+        incoming().email == request.auth.token.email &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (isBootstrappedAdmin() || incoming().access == 'Pengguna');
+      allow update: if isVerified() &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().email == existing().email &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'access', 'staffId', 'updatedAt'])) ||
+          (request.auth.uid == userId && incoming().access == existing().access &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt']))
+        );
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    // /admins/{userId}
+    match /admins/{userId} {
+      allow get: if isVerified() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isBootstrappedAdmin() &&
+        isValidId(userId) &&
+        isValidAdminRecord(incoming()) &&
+        incoming().uid == userId &&
+        incoming().grantedAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(userId) && isBootstrappedAdmin();
+    }
+
+    // /staff/{staffId}
+    match /staff/{staffId} {
+      allow get: if isVerified() && isValidId(staffId) && (isAdmin() || isPrincipal() || existing().ownerUid == request.auth.uid);
+      allow list: if isAdmin() || isPrincipal() || (isVerified() && existing().ownerUid == request.auth.uid);
+      allow create: if isAdmin() &&
+        isValidId(staffId) &&
+        isValidStaffMember(incoming()) &&
+        incoming().id == staffId &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerified() &&
+        isValidId(staffId) &&
+        isValidStaffMember(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().updatedAt == request.time &&
+        (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'username', 'niy', 'role', 'unit', 'access',
+            'jamMasuk', 'jamPulang', 'hadirCount', 'telatCount', 'izinCount',
+            'lastScan', 'todayStatus', 'ownerUid', 'updatedAt'
+          ])) ||
+          (isPrincipal() && incoming().diff(existing()).affectedKeys().hasOnly(['todayStatus', 'izinCount', 'updatedAt'])) ||
+          (existing().ownerUid == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly(['lastScan', 'todayStatus', 'updatedAt']))
+        );
+      allow delete: if isValidId(staffId) && isAdmin();
+
+      // Isolated PII subcollection
+      match /private/{docId} {
+        allow get: if isVerified() && isValidId(staffId) && isValidId(docId) && docId == 'contact' &&
+          (isAdmin() || existing().ownerUid == request.auth.uid);
+        allow list: if false;
+        allow create: if isAdmin() &&
+          isValidId(staffId) && isValidId(docId) && docId == 'contact' &&
+          isValidStaffContact(incoming()) &&
+          incoming().updatedAt == request.time;
+        allow update: if isAdmin() &&
+          isValidId(staffId) && isValidId(docId) && docId == 'contact' &&
+          isValidStaffContact(incoming()) &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['phone', 'ownerUid', 'updatedAt']);
+        allow delete: if isValidId(staffId) && isValidId(docId) && docId == 'contact' && isAdmin();
+      }
+    }
+
+    // /settings/{settingId}
+    match /settings/{settingId} {
+      allow get: if isVerified() && isValidId(settingId) && settingId == 'school';
+      allow list: if false;
+      allow create: if isAdmin() &&
+        isValidId(settingId) && settingId == 'school' &&
+        isValidSchoolSettings(incoming()) &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(settingId) && settingId == 'school' &&
+        isValidSchoolSettings(incoming()) &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'jamMasukStart', 'batasTelat', 'jamPulangStart', 'jamPulangEnd',
+          'soundEnabled', 'primaryAdminName', 'totalSchoolStaff',
+          'kioskSession', 'kioskTheme', 'rolePermissions', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // /attendance_logs/{logId}
+    match /attendance_logs/{logId} {
+      allow get: if isVerified() && isValidId(logId) && (isAdmin() || isPrincipal() || existing().ownerUid == request.auth.uid);
+      allow list: if isAdmin() || isPrincipal() || (isVerified() && existing().ownerUid == request.auth.uid);
+      allow create: if isVerified() &&
+        isValidId(logId) &&
+        isValidAttendanceLog(incoming()) &&
+        incoming().createdAt == request.time &&
+        (isAdmin() || incoming().ownerUid == request.auth.uid);
+      allow update: if isAdmin() &&
+        isValidId(logId) &&
+        isValidAttendanceLog(incoming()) &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'time', 'session', 'lokasi']);
+      allow delete: if isValidId(logId) && isAdmin();
+    }
+
+    // /leave_requests/{leaveId}
+    match /leave_requests/{leaveId} {
+      allow get: if isVerified() && isValidId(leaveId) && (isAdmin() || isPrincipal() || existing().ownerUid == request.auth.uid);
+      allow list: if isAdmin() || isPrincipal() || (isVerified() && existing().ownerUid == request.auth.uid);
+      allow create: if isVerified() &&
+        isValidId(leaveId) &&
+        isValidLeaveRequest(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (incoming().ownerUid == request.auth.uid && incoming().status == 'Menunggu')
+        );
+      allow update: if isVerified() &&
+        isValidId(leaveId) &&
+        isValidLeaveRequest(incoming()) &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'note', 'dateLabel', 'type', 'updatedAt'])) ||
+          (isPrincipal() && existing().status == 'Menunggu' &&
+            incoming().status in ['Disetujui', 'Ditolak'] &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+        );
+      allow delete: if isValidId(leaveId) && isAdmin();
+    }
+
+    // /kiosk_state/{stateId}
+    match /kiosk_state/{stateId} {
+      allow get: if isVerified() && isValidId(stateId) && stateId == 'active';
+      allow list: if false;
+      allow create: if isAdmin() &&
+        isValidId(stateId) && stateId == 'active' &&
+        isValidKioskState(incoming()) &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(stateId) && stateId == 'active' &&
+        isValidKioskState(incoming()) &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['sessionCode', 'session', 'expiresAtMs', 'updatedAt']);
+      allow delete: if false;
+    }
+  }
+}

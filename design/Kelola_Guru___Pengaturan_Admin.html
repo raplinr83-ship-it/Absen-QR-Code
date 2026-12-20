@@ -1,0 +1,609 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kelola Data Guru &amp; Pengaturan Admin — SDIT Al Izzah Pohuwato</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="890c29086a349d99===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'gold-accent': '#C89316',
+        'on-gold-accent': '#1A1C16',
+        'success': '#1E6B3A',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#2A4900',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#3F6212',
+        'light-on-primary-container': '#B2DD7F',
+        'light-secondary': '#B6191A',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFDAD6',
+        'light-on-secondary-container': '#93000B',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F4F7F4',
+        'light-on-background': '#1A1C16',
+        'light-surface': '#F9FAEF',
+        'light-surface-dim': '#DADBD0',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F4E9',
+        'light-surface-container': '#EEEFE4',
+        'light-surface-container-high': '#E8E9DE',
+        'light-surface-container-highest': '#E2E3D9',
+        'light-on-surface': '#1A1C16',
+        'light-surface-variant': '#E0E5D2',
+        'light-on-surface-variant': '#43493B',
+        'light-outline': '#74796A',
+        'light-outline-variant': '#C4C9B7',
+        'light-inverse-surface': '#2F312A',
+        'light-inverse-on-surface': '#F1F2E7',
+        'dark-primary': '#A9D477',
+        'dark-on-primary': '#1E3700',
+        'dark-primary-container': '#3F6212',
+        'dark-on-primary-container': '#B2DD7F',
+        'dark-secondary': '#FFB4AB',
+        'dark-on-secondary': '#690005',
+        'dark-secondary-container': '#A0010D',
+        'dark-on-secondary-container': '#FFA99F',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#12140E',
+        'dark-on-background': '#E2E3D9',
+        'dark-surface': '#12140E',
+        'dark-surface-dim': '#12140E',
+        'dark-surface-bright': '#383A33',
+        'dark-surface-container-lowest': '#0D0F09',
+        'dark-surface-container-low': '#1A1C16',
+        'dark-surface-container': '#1E201A',
+        'dark-surface-container-high': '#282B24',
+        'dark-surface-container-highest': '#33362E',
+        'dark-on-surface': '#E2E3D9',
+        'dark-surface-variant': '#43493B',
+        'dark-on-surface-variant': '#C4C9B7',
+        'dark-outline': '#8D9383',
+        'dark-outline-variant': '#43493B',
+        'dark-inverse-surface': '#E2E3D9',
+        'dark-inverse-on-surface': '#2F312A',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Sora"', 'sans-serif'],
+        'headline': ['"Sora"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+        'mono': ['"Fira Code"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'mono-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Fira+Code:wght@500;600&amp;family=Sora:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+
+  <div class="min-h-screen flex flex-col max-w-[1360px] mx-auto px-gutter-md sm:px-gutter-lg py-gutter-lg gap-gutter-lg">
+
+    <!-- Header Halaman -->
+    <header class="bg-light-surface-container-lowest border border-light-outline-variant rounded-xl px-gutter-lg py-gutter-md flex flex-col md:flex-row md:items-center md:justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-md">
+        <div class="w-12 h-12 rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-xs flex items-center justify-center shrink-0">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDhIFa3GSTW31WeDegBafHAfFbvQA0tdL05YFBHmaYURBn2-9RRsjNPI_9oF0kD6hQhcQNrg1cIP1W8eqGTEj0lOpyAxzKv60tMZgTAOgNFfvttDpCYZDEHFq4Q_VKJKwmv6lNIQFzbvMy5x6DaxVQnhRsAvy2_u84MpxUN7nMKe13m8OIRiN9MuxgrmabAAkyoiQDou1a2HqjpsPTq7qcyrj2hBvs-Rt4UFMjh_jNLV-zhTh0r6KfexxA" alt="Logo SDIT Al Izzah Pohuwato" class="w-full h-full object-contain" data-stitch-original-src="a3e6b12455133bef===../../uploads/logo-sd-957a9b.png">
+        </div>
+        <div class="flex flex-col">
+          <h1 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">
+            Kelola Data Guru &amp; Pengaturan Admin
+          </h1>
+          <p class="font-body text-body-md text-light-on-surface-variant text-balance" data-design-text-token="body-md">
+            SDIT Al Izzah Pohuwato • Manajemen Pegawai &amp; Hak Akses Operator Sekolah
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-gutter-sm">
+        <!-- COMPONENT: button-secondary -->
+        <a href="../dashboard-admin-tu/DashboardAdminTU.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm min-h-[44px] rounded-md bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-body text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+          <span data-design-text-token="label-lg">Kembali ke Rekap</span>
+        </a>
+
+        <!-- COMPONENT: button-with-icon -->
+        <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" onclick="openForm(&#39;add&#39;)" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm min-h-[44px] rounded-md bg-light-primary text-light-on-primary font-body text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">person_add</span>
+          <span data-design-text-token="label-lg">Tambah Guru / Staf TU</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Panel Form Input / Edit Data Guru & TU (Tersembunyi default) -->
+    <section id="staff-form-panel" class="hidden bg-light-surface-container-lowest border border-light-primary rounded-xl p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-light-outline-variant">
+        <h2 id="form-title" class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">
+          Tambah Data Guru / Staf TU
+        </h2>
+        <button type="button" onclick="closeForm()" aria-label="Tutup form" class="text-light-on-surface-variant hover:text-light-on-surface">
+          <span class="material-symbols-outlined text-headline-sm">close</span>
+        </button>
+      </div>
+
+      <form onsubmit="saveStaff(event)" class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+        <input type="hidden" id="edit-index" value="-1">
+
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="input-name" class="font-body text-label-sm text-light-on-surface-variant">Nama Lengkap &amp; Gelar</label>
+          <input id="input-name" type="text" required placeholder="Contoh: Ustadzah Dewi Kartika, S.Pd" class="min-h-[44px] px-gutter-sm rounded-md bg-light-surface-container-low border border-light-outline-variant font-body text-body-md text-light-on-surface">
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="input-niy" class="font-body text-label-sm text-light-on-surface-variant">NIY / NIP</label>
+          <input id="input-niy" type="text" required placeholder="19920518 201809 2 008" class="min-h-[44px] px-gutter-sm rounded-md bg-light-surface-container-low border border-light-outline-variant font-mono text-mono-sm text-light-on-surface">
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="input-role" class="font-body text-label-sm text-light-on-surface-variant">Jabatan</label>
+          <input id="input-role" type="text" required placeholder="Guru Kelas III B" class="min-h-[44px] px-gutter-sm rounded-md bg-light-surface-container-low border border-light-outline-variant font-body text-body-md text-light-on-surface">
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="input-unit" class="font-body text-label-sm text-light-on-surface-variant">Unit Kerja</label>
+          <select id="input-unit" class="min-h-[44px] px-gutter-sm rounded-md bg-light-surface-container-low border border-light-outline-variant font-body text-body-md text-light-on-surface">
+            <option value="Guru">Guru</option>
+            <option value="Tata Usaha">Tata Usaha</option>
+          </select>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="input-access" class="font-body text-label-sm text-light-on-surface-variant">Peran di Aplikasi</label>
+          <select id="input-access" class="min-h-[44px] px-gutter-sm rounded-md bg-light-surface-container-low border border-light-outline-variant font-body text-body-md text-light-on-surface">
+            <option value="Pengguna">Guru / Staf (Scan QR)</option>
+            <option value="Pemantau">Kepala Sekolah (Pemantau)</option>
+            <option value="Admin Utama">Operator Sekolah (Admin Utama)</option>
+          </select>
+        </div>
+
+        <div class="flex items-end gap-gutter-sm">
+          <button type="submit" class="flex-1 min-h-[44px] px-gutter-lg rounded-md bg-light-primary text-light-on-primary font-body text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Simpan Data</span>
+          </button>
+          <button type="button" onclick="closeForm()" class="min-h-[44px] px-gutter-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant font-body text-label-lg text-light-on-surface hover:bg-light-surface-container">
+            <span data-design-text-token="label-lg">Batal</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Konten Utama: 8/12 Tabel Data Guru & TU + 4/12 Pengaturan Admin -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start flex-1">
+
+      <!-- Kolom Kiri: Daftar & CRUD Data Guru & Tata Usaha -->
+      <section class="lg:col-span-8">
+        <!-- COMPONENT: card-elevated -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest text-light-on-surface rounded-xl border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <h2 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">
+                Daftar Guru &amp; Staf Tata Usaha
+              </h2>
+              <p id="staff-count-label" class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+                Menampilkan 8 pegawai terdaftar di SDIT Al Izzah Pohuwato.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <div class="relative">
+                <span class="material-symbols-outlined text-title-md text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+                <input type="search" id="search-staff" oninput="renderStaffTable()" placeholder="Cari nama atau NIY..." aria-label="Cari nama atau NIY" class="min-h-[40px] pl-10 pr-gutter-sm rounded-md bg-light-surface-container-low border border-light-outline-variant font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-light-primary">
+              </div>
+
+              <div class="inline-flex p-gutter-xs rounded-lg bg-light-surface-container border border-light-outline-variant" role="group" aria-label="Filter unit">
+                <button type="button" onclick="setUnit(&#39;semua&#39;)" data-unit="semua" class="unit-tab px-gutter-sm py-gutter-xs rounded-md bg-light-surface-container-lowest text-light-on-surface font-body text-label-sm border border-light-outline-variant">
+                  Semua
+                </button>
+                <button type="button" onclick="setUnit(&#39;Guru&#39;)" data-unit="Guru" class="unit-tab px-gutter-sm py-gutter-xs rounded-md text-light-on-surface-variant hover:text-light-on-surface font-body text-label-sm">
+                  Guru
+                </button>
+                <button type="button" onclick="setUnit(&#39;Tata Usaha&#39;)" data-unit="Tata Usaha" class="unit-tab px-gutter-sm py-gutter-xs rounded-md text-light-on-surface-variant hover:text-light-on-surface font-body text-label-sm">
+                  Tata Usaha
+                </button>
+              </div>
+            </div>
+          </header>
+
+          <!-- COMPONENT: table-standard -->
+          <div class="w-full overflow-x-auto rounded-lg border border-light-outline-variant">
+            <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                  <tr>
+                    <th scope="col" class="px-gutter-md py-gutter-sm">
+                      <span class="font-body text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Nama &amp; NIY</span>
+                    </th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm whitespace-nowrap">
+                      <span class="font-body text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Jabatan &amp; Unit</span>
+                    </th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm whitespace-nowrap">
+                      <span class="font-body text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Peran Akses</span>
+                    </th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm text-right whitespace-nowrap">
+                      <span class="font-body text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Aksi</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody id="staff-tbody" class="divide-y divide-light-outline-variant">
+                  <!-- Diisi oleh skrip -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Kolom Kanan: Pengaturan Admin Aplikasi (Operator Sekolah) -->
+      <aside class="lg:col-span-4 flex flex-col gap-gutter-lg">
+
+        <!-- Penunjukan Admin Utama -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest text-light-on-surface rounded-xl border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <div class="flex items-start justify-between gap-gutter-sm">
+            <div class="flex flex-col gap-gutter-xs">
+              <h2 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">
+                Admin Utama Aplikasi
+              </h2>
+              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+                Penanggung jawab penuh pengelolaan data guru, kiosk QR, dan laporan.
+              </p>
+            </div>
+            <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container shrink-0">
+              <span class="material-symbols-outlined text-label-sm" aria-hidden="true">admin_panel_settings</span>
+              <span class="font-body text-label-sm" data-design-text-token="label-sm">Operator</span>
+            </span>
+          </div>
+
+          <div class="p-gutter-md rounded-lg bg-light-surface-container-low border border-light-outline-variant flex items-center gap-gutter-md">
+            <div class="w-11 h-11 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+              <span class="font-headline text-label-lg" id="admin-avatar" data-design-text-token="label-lg">ZH</span>
+            </div>
+            <div class="flex flex-col min-w-0">
+              <span id="admin-display-name" class="font-body text-title-md text-light-on-surface" data-design-text-token="title-md">Zulkifli Huntua</span>
+              <span id="admin-display-role" class="font-body text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Operator Sekolah (Dapodik &amp; TU)</span>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="select-admin" class="font-body text-label-sm text-light-on-surface-variant">Pilih Pejabat Admin Utama</label>
+            <select id="select-admin" onchange="updatePrimaryAdmin()" class="min-h-[44px] px-gutter-sm rounded-md bg-light-surface-container-low border border-light-outline-variant font-body text-body-md text-light-on-surface">
+              <option value="Zulkifli Huntua|Operator Sekolah (Dapodik &amp; TU)|ZH" selected>Zulkifli Huntua — Operator Sekolah</option>
+              <option value="Moh. Ridwan Hulopi, S.Kom|Staf Administrasi &amp; IT|MR">Moh. Ridwan Hulopi, S.Kom — Staf IT</option>
+              <option value="Sri Wahyuni Lasale, S.E|Bendahara &amp; Tata Usaha|SW">Sri Wahyuni Lasale, S.E — Tata Usaha</option>
+              <option value="Ustadz Ahmad Fauzi, S.Pd.I|Kepala Sekolah|AF">Ustadz Ahmad Fauzi, S.Pd.I — Kepala Sekolah</option>
+            </select>
+          </div>
+
+          <p id="admin-saved-msg" class="hidden font-body text-label-sm text-success" data-design-text-token="label-sm">
+            Hak akses Admin Utama berhasil diperbarui.
+          </p>
+        </article>
+
+        <!-- Pengaturan Hak Akses Peran -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest text-light-on-surface rounded-xl border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <h2 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">
+            Izin Akses Peran
+          </h2>
+
+          <div class="flex flex-col divide-y divide-light-outline-variant">
+            <label class="py-gutter-sm flex items-center justify-between gap-gutter-sm cursor-pointer">
+              <div class="flex flex-col">
+                <span class="font-body text-label-lg text-light-on-surface" data-design-text-token="label-lg">Operator Sekolah</span>
+                <span class="font-body text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Input, edit, hapus guru &amp; atur QR</span>
+              </div>
+              <input type="checkbox" checked disabled class="w-5 h-5 rounded text-light-primary border-light-outline-variant focus:ring-light-primary">
+            </label>
+
+            <label class="py-gutter-sm flex items-center justify-between gap-gutter-sm cursor-pointer">
+              <div class="flex flex-col">
+                <span class="font-body text-label-lg text-light-on-surface" data-design-text-token="label-lg">Kepala Sekolah</span>
+                <span class="font-body text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Pantau rekap &amp; setujui izin dinas</span>
+              </div>
+              <input type="checkbox" checked class="w-5 h-5 rounded text-light-primary border-light-outline-variant focus:ring-light-primary">
+            </label>
+
+            <label class="py-gutter-sm flex items-center justify-between gap-gutter-sm cursor-pointer">
+              <div class="flex flex-col">
+                <span class="font-body text-label-lg text-light-on-surface" data-design-text-token="label-lg">Staf Tata Usaha</span>
+                <span class="font-body text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Catat izin &amp; kelola layar kiosk</span>
+              </div>
+              <input type="checkbox" checked class="w-5 h-5 rounded text-light-primary border-light-outline-variant focus:ring-light-primary">
+            </label>
+
+            <label class="py-gutter-sm flex items-center justify-between gap-gutter-sm cursor-pointer">
+              <div class="flex flex-col">
+                <span class="font-body text-label-lg text-light-on-surface" data-design-text-token="label-lg">Guru &amp; Wali Kelas</span>
+                <span class="font-body text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Scan QR &amp; lihat riwayat pribadi</span>
+              </div>
+              <input type="checkbox" checked class="w-5 h-5 rounded text-light-primary border-light-outline-variant focus:ring-light-primary">
+            </label>
+          </div>
+        </article>
+
+      </aside>
+    </main>
+
+  </div>
+
+  <!-- Modal Konfirmasi Hapus Data -->
+  <div id="delete-modal" class="hidden fixed inset-0 z-50 bg-light-inverse-surface/60 flex items-center justify-center p-gutter-md" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+    <div class="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-lg max-w-md w-full shadow-lg flex flex-col gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-headline-sm text-light-error" aria-hidden="true">delete_forever</span>
+        <h3 id="delete-modal-title" class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">
+          Hapus Data Pegawai?
+        </h3>
+      </div>
+      <p id="delete-modal-desc" class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+        Data guru atau staf TU yang dihapus tidak dapat lagi melakukan pemindaian QR absensi.
+      </p>
+      <div class="flex items-center justify-end gap-gutter-sm pt-gutter-xs">
+        <button type="button" onclick="closeDeleteModal()" class="min-h-[44px] px-gutter-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant font-body text-label-lg text-light-on-surface hover:bg-light-surface-container">
+          Batal
+        </button>
+        <button type="button" onclick="confirmDelete()" class="min-h-[44px] px-gutter-md rounded-md bg-light-error text-light-on-error font-body text-label-lg hover:opacity-90">
+          Ya, Hapus Data
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const staffList = [
+      { name: "Zulkifli Huntua", niy: "19950114 202102 1 007", role: "Operator Sekolah (Dapodik)", unit: "Tata Usaha", access: "Admin Utama" },
+      { name: "Ustadz Ahmad Fauzi, S.Pd.I", niy: "19840210 201201 1 001", role: "Kepala Sekolah", unit: "Guru", access: "Pemantau" },
+      { name: "Ustadzah Siti Rahmawati, S.Pd", niy: "19890412 201503 2 001", role: "Guru Kelas IV A", unit: "Guru", access: "Pengguna" },
+      { name: "Moh. Ridwan Hulopi, S.Kom", niy: "19930819 201907 1 004", role: "Staf Administrasi & IT", unit: "Tata Usaha", access: "Pengguna" },
+      { name: "Sri Wahyuni Lasale, S.E", niy: "19901103 201604 2 002", role: "Bendahara Sekolah", unit: "Tata Usaha", access: "Pengguna" },
+      { name: "Ustadz Abdurrahman Mooduto, S.Pd.I", niy: "19870622 201408 1 003", role: "Guru PAI & Bahasa Arab", unit: "Guru", access: "Pengguna" },
+      { name: "Ustadzah Nurul Hidayah, S.Pd", niy: "19910925 201701 2 005", role: "Koordinator Tahfidz", unit: "Guru", access: "Pengguna" },
+      { name: "Ustadzah Fatimah Azzahra, S.Pd", niy: "19940311 202001 2 009", role: "Guru Kelas I B", unit: "Guru", access: "Pengguna" }
+    ];
+
+    let activeUnit = "semua";
+    let pendingDeleteIndex = -1;
+
+    function renderStaffTable() {
+      const q = (document.getElementById("search-staff").value || "").toLowerCase();
+      const tbody = document.getElementById("staff-tbody");
+
+      const filtered = staffList
+        .map((item, idx) => ({ ...item, idx }))
+        .filter(item => {
+          const matchUnit = activeUnit === "semua" || item.unit === activeUnit;
+          const matchQ = item.name.toLowerCase().includes(q) || item.niy.toLowerCase().includes(q) || item.role.toLowerCase().includes(q);
+          return matchUnit && matchQ;
+        });
+
+      document.getElementById("staff-count-label").textContent = `Menampilkan ${filtered.length} dari ${staffList.length} pegawai terdaftar di SDIT Al Izzah Pohuwato.`;
+
+      tbody.innerHTML = filtered.map(item => {
+        let accessBadge = "bg-light-surface-container text-light-on-surface";
+        if (item.access === "Admin Utama") {
+          accessBadge = "bg-success-container text-on-success-container";
+        } else if (item.access === "Pemantau") {
+          accessBadge = "bg-warning-container text-on-warning-container";
+        }
+
+        return `
+          <tr class="hover:bg-light-surface-container-low transition-colors duration-state-change">
+            <td class="px-gutter-md py-gutter-sm">
+              <div class="flex flex-col">
+                <span class="font-body text-title-md text-light-on-surface" data-design-text-token="title-md">${item.name}</span>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">${item.niy}</span>
+              </div>
+            </td>
+            <td class="px-gutter-md py-gutter-sm whitespace-nowrap">
+              <div class="flex flex-col">
+                <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">${item.role}</span>
+                <span class="font-body text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">${item.unit}</span>
+              </div>
+            </td>
+            <td class="px-gutter-md py-gutter-sm whitespace-nowrap">
+              <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full font-body text-label-sm ${accessBadge}" data-design-text-token="label-sm">
+                ${item.access}
+              </span>
+            </td>
+            <td class="px-gutter-md py-gutter-sm text-right whitespace-nowrap">
+              <div class="inline-flex items-center justify-end gap-gutter-xs">
+                <button
+                  type="button"
+                  onclick="openForm('edit', ${item.idx})"
+                  aria-label="Edit ${item.name}"
+                  title="Edit data"
+                  class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change"
+                >
+                  <span class="material-symbols-outlined text-title-md">edit</span>
+                </button>
+                <button
+                  type="button"
+                  onclick="askDelete(${item.idx})"
+                  aria-label="Hapus ${item.name}"
+                  title="Hapus data"
+                  class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-error hover:bg-light-error-container transition-colors duration-state-change"
+                >
+                  <span class="material-symbols-outlined text-title-md">delete</span>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function setUnit(unit) {
+      activeUnit = unit;
+      document.querySelectorAll(".unit-tab").forEach(btn => {
+        if (btn.dataset.unit === unit) {
+          btn.className = "unit-tab px-gutter-sm py-gutter-xs rounded-md bg-light-surface-container-lowest text-light-on-surface font-body text-label-sm border border-light-outline-variant";
+        } else {
+          btn.className = "unit-tab px-gutter-sm py-gutter-xs rounded-md text-light-on-surface-variant hover:text-light-on-surface font-body text-label-sm";
+        }
+      });
+      renderStaffTable();
+    }
+
+    function openForm(mode, idx = -1) {
+      const panel = document.getElementById("staff-form-panel");
+      const title = document.getElementById("form-title");
+      document.getElementById("edit-index").value = idx;
+
+      if (mode === "edit" && idx >= 0) {
+        const item = staffList[idx];
+        title.textContent = "Edit Data Guru / Staf TU";
+        document.getElementById("input-name").value = item.name;
+        document.getElementById("input-niy").value = item.niy;
+        document.getElementById("input-role").value = item.role;
+        document.getElementById("input-unit").value = item.unit;
+        document.getElementById("input-access").value = item.access;
+      } else {
+        title.textContent = "Tambah Data Guru / Staf TU";
+        document.getElementById("input-name").value = "";
+        document.getElementById("input-niy").value = "";
+        document.getElementById("input-role").value = "";
+        document.getElementById("input-unit").value = "Guru";
+        document.getElementById("input-access").value = "Pengguna";
+      }
+      panel.classList.remove("hidden");
+    }
+
+    function closeForm() {
+      document.getElementById("staff-form-panel").classList.add("hidden");
+    }
+
+    function saveStaff(e) {
+      e.preventDefault();
+      const idx = parseInt(document.getElementById("edit-index").value, 10);
+      const record = {
+        name: document.getElementById("input-name").value.trim(),
+        niy: document.getElementById("input-niy").value.trim(),
+        role: document.getElementById("input-role").value.trim(),
+        unit: document.getElementById("input-unit").value,
+        access: document.getElementById("input-access").value
+      };
+      if (idx >= 0) {
+        staffList[idx] = record;
+      } else {
+        staffList.unshift(record);
+      }
+      closeForm();
+      renderStaffTable();
+    }
+
+    function askDelete(idx) {
+      pendingDeleteIndex = idx;
+      const item = staffList[idx];
+      document.getElementById("delete-modal-desc").textContent = `Apakah Anda yakin ingin menghapus data ${item.name} (${item.role}) dari daftar presensi?`;
+      document.getElementById("delete-modal").classList.remove("hidden");
+    }
+
+    function closeDeleteModal() {
+      pendingDeleteIndex = -1;
+      document.getElementById("delete-modal").classList.add("hidden");
+    }
+
+    function confirmDelete() {
+      if (pendingDeleteIndex >= 0) {
+        staffList.splice(pendingDeleteIndex, 1);
+        renderStaffTable();
+      }
+      closeDeleteModal();
+    }
+
+    function updatePrimaryAdmin() {
+      const val = document.getElementById("select-admin").value;
+      const [name, role, initials] = val.split("|");
+      document.getElementById("admin-display-name").textContent = name;
+      document.getElementById("admin-display-role").textContent = role;
+      document.getElementById("admin-avatar").textContent = initials;
+      const msg = document.getElementById("admin-saved-msg");
+      msg.classList.remove("hidden");
+      setTimeout(() => msg.classList.add("hidden"), 3000);
+    }
+
+    renderStaffTable();
+  </script>
+
+
+</body></html>
