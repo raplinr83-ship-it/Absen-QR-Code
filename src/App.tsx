@@ -4,6 +4,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { pageVariants, SMOOTH_SPRING } from './components/motion';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { PWAInstallButton } from './components/PWAInstallButton';
+import { SchoolLogo } from './components/SchoolLogo';
 import { AttendanceProvider, useAttendance } from './context/AttendanceContext';
 import { CetakKartuScreen } from './screens/CetakKartuScreen';
 import { DashboardAdminScreen } from './screens/DashboardAdminScreen';
@@ -39,6 +40,7 @@ function AppShell() {
   const { kioskTheme, currentUser, logoutEmployee, authReady } = useAttendance();
   const [activePortal, setActivePortal] = useState<AppPortal>('pegawai');
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const activeRole: AccessRole | 'guest' = currentUser ? currentUser.access : 'guest';
 
@@ -67,16 +69,22 @@ function AppShell() {
   const handleNavigatePortal = (portal: AppPortal) => {
     if (allowedPortalIds.includes(portal)) {
       setActivePortal(portal);
+      setMobileMenuOpen(false);
     }
   };
 
   const handleLogout = () => {
     logoutEmployee();
     setActivePortal('pegawai');
+    setMobileMenuOpen(false);
   };
 
   const isTeacherOnly = currentUser?.access === 'Pengguna';
   const isKioskDark = activePortal === 'kiosk' && kioskTheme === 'mode-gelap';
+
+  const sidebarItems = isTeacherOnly
+    ? PORTALS.filter((p) => p.id === 'pegawai')
+    : allowedPortals;
 
   if (!authReady) {
     return (
@@ -88,108 +96,234 @@ function AppShell() {
     );
   }
 
+  const sidebarBg = isKioskDark
+    ? 'bg-dark-surface-container-low border-dark-outline-variant text-dark-on-surface'
+    : 'bg-light-surface-container-lowest border-light-outline-variant text-light-on-surface';
+
+  const mutedText = isKioskDark
+    ? 'text-dark-on-surface-variant'
+    : 'text-light-on-surface-variant';
+
+  const renderSidebarContent = (isDrawer = false) => (
+    <div className="flex flex-col h-full justify-between">
+      {/* Header Brand di Sidebar */}
+      <div className="flex flex-col">
+        <div
+          className={`px-gutter-md py-gutter-lg border-b flex items-center justify-between gap-gutter-sm ${
+            isKioskDark ? 'border-dark-outline-variant' : 'border-light-outline-variant'
+          }`}
+        >
+          <div className="flex items-center gap-gutter-sm min-w-0">
+            <div
+              className={`w-10 h-10 rounded-lg border p-1 flex items-center justify-center shrink-0 ${
+                isKioskDark
+                  ? 'bg-dark-surface-container border-dark-outline-variant'
+                  : 'bg-light-surface-container-low border-light-outline-variant'
+              }`}
+            >
+              <SchoolLogo alt="Logo SDIT Al Izzah" />
+            </div>
+            <div className="flex flex-col min-w-0">
+              <span
+                className={`font-headline text-label-lg truncate ${
+                  isKioskDark ? 'text-dark-on-surface' : 'text-light-primary'
+                }`}
+              >
+                Presensi QR
+              </span>
+              <span className={`font-body text-label-sm truncate ${mutedText}`}>
+                SDIT Al Izzah
+              </span>
+            </div>
+          </div>
+
+          {isDrawer && (
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(false)}
+              aria-label="Tutup menu"
+              className={`inline-flex items-center justify-center w-9 h-9 rounded-md border transition-colors ${
+                isKioskDark
+                  ? 'border-dark-outline-variant hover:bg-dark-surface-container'
+                  : 'border-light-outline-variant hover:bg-light-surface-container'
+              }`}
+            >
+              <span className="material-symbols-outlined text-title-md">close</span>
+            </button>
+          )}
+        </div>
+
+        {/* Daftar Menu Navigasi Kiri */}
+        <nav
+          aria-label="Menu navigasi utama"
+          className="px-gutter-sm py-gutter-md flex flex-col gap-1 overflow-y-auto"
+        >
+          <span className={`px-gutter-sm pb-1 font-body text-label-sm ${mutedText}`}>
+            Menu Utama
+          </span>
+          {sidebarItems.map((portal) => {
+            const active = activePortal === portal.id;
+            return (
+              <button
+                key={portal.id}
+                type="button"
+                aria-current={active ? 'page' : undefined}
+                onClick={() => handleNavigatePortal(portal.id)}
+                className={`relative w-full flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm min-h-[44px] rounded-md font-body text-label-lg text-left whitespace-nowrap transition-colors duration-150 ${
+                  active
+                    ? isKioskDark
+                      ? 'text-dark-on-primary'
+                      : 'text-light-on-primary'
+                    : isKioskDark
+                    ? 'text-dark-on-surface-variant hover:text-dark-on-surface hover:bg-dark-surface-container'
+                    : 'text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container'
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId={isDrawer ? 'active-drawer-pill' : 'active-sidebar-pill'}
+                    transition={SMOOTH_SPRING}
+                    className={`absolute inset-0 rounded-md z-0 ${
+                      isKioskDark ? 'bg-dark-primary' : 'bg-light-primary'
+                    }`}
+                  />
+                )}
+                <span
+                  className="relative z-10 material-symbols-outlined text-title-md shrink-0"
+                  aria-hidden="true"
+                >
+                  {portal.icon}
+                </span>
+                <span className="relative z-10 truncate">{portal.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+      </div>
+
+      {/* Footer Sidebar: Pasang Aplikasi & Akun */}
+      <div
+        className={`px-gutter-md py-gutter-md border-t flex flex-col gap-gutter-sm ${
+          isKioskDark ? 'border-dark-outline-variant' : 'border-light-outline-variant'
+        }`}
+      >
+        <PWAInstallButton compact className="w-full justify-center min-h-[40px]" />
+
+        {currentUser && (
+          <div className="flex flex-col gap-gutter-xs pt-gutter-xs">
+            <div className="flex flex-col min-w-0 px-1">
+              <span
+                className={`font-body text-label-lg truncate ${
+                  isKioskDark ? 'text-dark-on-surface' : 'text-light-on-surface'
+                }`}
+              >
+                {currentUser.name}
+              </span>
+              <span className={`font-body text-label-sm truncate ${mutedText}`}>
+                {getRoleLabel(currentUser.access)}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className={`w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-xs min-h-[40px] rounded-md border font-body text-label-sm whitespace-nowrap transition-colors duration-150 ${
+                isKioskDark
+                  ? 'border-dark-outline-variant text-dark-on-surface hover:bg-dark-surface-container'
+                  : 'border-light-outline-variant text-light-on-surface hover:bg-light-surface-container'
+              }`}
+            >
+              <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                logout
+              </span>
+              <span>Keluar</span>
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+
   return (
     <div
-      className={`min-h-screen flex flex-col transition-colors duration-200 ${
+      className={`min-h-screen flex flex-col lg:flex-row transition-colors duration-200 ${
         isKioskDark
           ? 'bg-dark-background text-dark-on-background'
           : 'bg-light-background text-light-on-background'
       }`}
     >
+      {/* Bilah Atas Ringkas Khusus Layar Kecil (Mobile / Tablet) */}
       {!isFullscreen && (
-        <nav
-          aria-label="Portal sistem presensi"
-          className={`no-print border-b px-gutter-md sm:px-gutter-lg py-gutter-sm sticky top-0 z-30 backdrop-blur-md transition-colors duration-200 ${
-            isKioskDark
-              ? 'bg-dark-surface-container-low/95 border-dark-outline-variant'
-              : 'bg-light-surface-container-lowest/95 border-light-outline-variant'
-          }`}
+        <header
+          className={`no-print lg:hidden sticky top-0 z-30 border-b px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm backdrop-blur-md ${sidebarBg}`}
         >
-          <div className="max-w-[1360px] mx-auto flex items-center justify-between gap-gutter-md overflow-x-auto">
+          <div className="flex items-center gap-gutter-sm min-w-0">
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              aria-label="Buka menu navigasi"
+              className={`inline-flex items-center justify-center w-10 h-10 rounded-md border shrink-0 transition-colors ${
+                isKioskDark
+                  ? 'border-dark-outline-variant hover:bg-dark-surface-container'
+                  : 'border-light-outline-variant hover:bg-light-surface-container'
+              }`}
+            >
+              <span className="material-symbols-outlined text-headline-sm">menu</span>
+            </button>
             <span
-              className={`font-headline text-label-lg whitespace-nowrap shrink-0 ${
+              className={`font-headline text-label-lg whitespace-nowrap truncate ${
                 isKioskDark ? 'text-dark-on-surface' : 'text-light-primary'
               }`}
             >
               Presensi QR · Al Izzah
             </span>
-
-            {!isTeacherOnly && (
-              <div className="flex items-center gap-gutter-xs shrink-0" role="tablist">
-                {allowedPortals.map((portal) => {
-                  const active = activePortal === portal.id;
-                  return (
-                    <button
-                      key={portal.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={active}
-                      onClick={() => handleNavigatePortal(portal.id)}
-                      className={`relative inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs min-h-[38px] rounded-md font-body text-label-sm whitespace-nowrap shrink-0 transition-colors duration-150 ${
-                        active
-                          ? isKioskDark
-                            ? 'text-dark-on-primary'
-                            : 'text-light-on-primary'
-                          : isKioskDark
-                          ? 'text-dark-on-surface-variant hover:text-dark-on-surface'
-                          : 'text-light-on-surface-variant hover:text-light-on-surface'
-                      }`}
-                    >
-                      {active && (
-                        <motion.span
-                          layoutId="active-portal-pill"
-                          transition={SMOOTH_SPRING}
-                          className={`absolute inset-0 rounded-md z-0 ${
-                            isKioskDark ? 'bg-dark-primary' : 'bg-light-primary'
-                          }`}
-                        />
-                      )}
-                      <span
-                        className="relative z-10 material-symbols-outlined text-title-md"
-                        aria-hidden="true"
-                      >
-                        {portal.icon}
-                      </span>
-                      <span className="relative z-10">{portal.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-
-            <div className="flex items-center gap-gutter-sm shrink-0">
-              <PWAInstallButton compact />
-              {currentUser && (
-                <>
-                  <span
-                    className={`font-body text-label-sm whitespace-nowrap ${
-                      isKioskDark ? 'text-dark-on-surface-variant' : 'text-light-on-surface-variant'
-                    }`}
-                  >
-                    {getRoleLabel(currentUser.access)}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={handleLogout}
-                    className={`inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs min-h-[34px] rounded-md border font-body text-label-sm whitespace-nowrap transition-colors duration-150 ${
-                      isKioskDark
-                        ? 'border-dark-outline-variant text-dark-on-surface hover:bg-dark-surface-container'
-                        : 'border-light-outline-variant text-light-on-surface hover:bg-light-surface-container'
-                    }`}
-                  >
-                    <span className="material-symbols-outlined text-title-md" aria-hidden="true">
-                      logout
-                    </span>
-                    <span>Keluar</span>
-                  </button>
-                </>
-              )}
-            </div>
           </div>
-        </nav>
+
+          {currentUser && (
+            <span className={`font-body text-label-sm whitespace-nowrap shrink-0 ${mutedText}`}>
+              {getRoleLabel(currentUser.access)}
+            </span>
+          )}
+        </header>
       )}
 
-      <div className="flex-1 overflow-x-clip">
+      {/* Sidebar Kiri Tetap Khusus Desktop */}
+      {!isFullscreen && (
+        <aside
+          aria-label="Panel menu samping kiri"
+          className={`no-print hidden lg:flex lg:flex-col w-[256px] shrink-0 border-r sticky top-0 h-screen z-20 ${sidebarBg}`}
+        >
+          {renderSidebarContent(false)}
+        </aside>
+      )}
+
+      {/* Drawer Sidebar Kiri Khusus Mobile / Tablet */}
+      <AnimatePresence>
+        {mobileMenuOpen && !isFullscreen && (
+          <div className="no-print fixed inset-0 z-50 lg:hidden flex">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.18 }}
+              onClick={() => setMobileMenuOpen(false)}
+              className="fixed inset-0 bg-light-inverse-surface/50 backdrop-blur-[2px]"
+            />
+            <motion.aside
+              initial={{ x: '-100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '-100%' }}
+              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+              aria-label="Menu navigasi mobile"
+              className={`relative z-10 w-[272px] max-w-[82vw] h-full border-r shadow-xl ${sidebarBg}`}
+            >
+              {renderSidebarContent(true)}
+            </motion.aside>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* Area Konten Utama */}
+      <div className="flex-1 min-w-0 overflow-x-clip">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={activePortal}

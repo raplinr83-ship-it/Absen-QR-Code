@@ -1,9 +1,25 @@
 import { initializeApp } from 'firebase/app';
 import { GoogleAuthProvider, getAuth } from 'firebase/auth';
 import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
-import firebaseConfig from '../../firebase-applet-config.json';
+import firebaseConfigFile from '../../firebase-applet-config.json';
 
-export const BOOTSTRAPPED_ADMIN_EMAIL = 'raplin.r83@admin.sd.belajar.id';
+export const BOOTSTRAPPED_ADMIN_EMAIL =
+  (import.meta.env.VITE_BOOTSTRAPPED_ADMIN_EMAIL as string | undefined)?.trim() ||
+  'raplin.r83@admin.sd.belajar.id';
+
+const env = import.meta.env as Record<string, string | undefined>;
+const firebaseConfig = {
+  ...firebaseConfigFile,
+  apiKey: env.VITE_FIREBASE_API_KEY?.trim() || firebaseConfigFile.apiKey,
+  authDomain: env.VITE_FIREBASE_AUTH_DOMAIN?.trim() || firebaseConfigFile.authDomain,
+  projectId: env.VITE_FIREBASE_PROJECT_ID?.trim() || firebaseConfigFile.projectId,
+  storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET?.trim() || firebaseConfigFile.storageBucket,
+  messagingSenderId:
+    env.VITE_FIREBASE_MESSAGING_SENDER_ID?.trim() || firebaseConfigFile.messagingSenderId,
+  appId: env.VITE_FIREBASE_APP_ID?.trim() || firebaseConfigFile.appId,
+  firestoreDatabaseId:
+    env.VITE_FIREBASE_DATABASE_ID?.trim() || firebaseConfigFile.firestoreDatabaseId,
+};
 
 const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);

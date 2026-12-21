@@ -27,7 +27,7 @@ export function MobilePegawaiPortal() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-52px)] bg-light-background text-light-on-background">
+    <div className="min-h-[calc(100vh-56px)] lg:min-h-screen bg-light-background text-light-on-background">
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={screen}
