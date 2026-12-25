@@ -25,6 +25,7 @@ Aplikasi presensi digital berbasis **QR Code dinamis dan cloud** untuk mencatat 
 | Peran | Akses Utama |
 | :--- | :--- |
 | **Guru / Staf TU** | Aplikasi Pegawai (Scan QR, Riwayat Pribadi, Pengajuan Izin, Profil & Kartu ID) |
+| **Yayasan/ Direktur Pendidikan** | Aplikasi Pegawai, Dashboard Admin TU (Pantau & Persetujuan Izin), Cetak Kartu ID) |
 | **Kepala Sekolah (Pemantau)** | Aplikasi Pegawai, Dashboard Admin TU (Pantau & Persetujuan Izin), Cetak Kartu ID |
 | **Admin Utama (Operator Sekolah)** | Akses penuh termasuk Kiosk QR, Kelola Guru, Akun Google Terdaftar, dan Pengaturan |
 
