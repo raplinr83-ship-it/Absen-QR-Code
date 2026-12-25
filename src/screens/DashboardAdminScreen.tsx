@@ -11,7 +11,9 @@ import {
   YAxis,
 } from 'recharts';
 import { panelCollapseVariants, SMOOTH_EASE, SMOOTH_SPRING } from '../components/motion';
+import { ParallaxLayer } from '../components/ParallaxLayer';
 import { SchoolLogo } from '../components/SchoolLogo';
+import { ScrollReveal } from '../components/ScrollReveal';
 import { useAttendance } from '../context/AttendanceContext';
 import { LeaveRecord, UnitKerja } from '../types';
 import { downloadRecapCsv } from '../utils/exportRecapCsv';
@@ -45,6 +47,7 @@ export function DashboardAdminScreen({
 
   const guruList = staffList.filter((s) => s.unit === 'Guru');
   const tuList = staffList.filter((s) => s.unit === 'Tata Usaha');
+  const yayasanList = staffList.filter((s) => s.unit === 'Yayasan');
   const totalStaff = staffList.length;
 
   const hadirTodayCount = staffList.filter(
@@ -98,6 +101,21 @@ export function DashboardAdminScreen({
           s.todayStatus === 'Izin Pribadi'
       ).length,
     },
+    ...(yayasanList.length > 0
+      ? [
+          {
+            label: 'Yayasan',
+            hadir: yayasanList.filter((s) => s.todayStatus === 'Tepat Waktu').length,
+            telat: yayasanList.filter((s) => s.todayStatus === 'Terlambat').length,
+            izin: yayasanList.filter(
+              (s) =>
+                s.todayStatus === 'Tugas Dinas' ||
+                s.todayStatus === 'Izin Sakit' ||
+                s.todayStatus === 'Izin Pribadi'
+            ).length,
+          },
+        ]
+      : []),
     {
       label: 'Log Scan Aktif',
       hadir: kioskLogs.filter((l) => l.status === 'Tepat Waktu').length,
@@ -257,8 +275,9 @@ export function DashboardAdminScreen({
       </header>
 
       {/* 4 Kartu Metrik Utama */}
-      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
-        <article className="h-full bg-light-surface-container-lowest text-light-on-surface rounded-lg border border-light-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-sm">
+      <ScrollReveal>
+        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
+        <article className="hover-card h-full bg-light-surface-container-lowest text-light-on-surface rounded-lg border border-light-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-sm">
           <div className="flex items-center justify-between gap-gutter-xs">
             <span className="font-body text-label-sm text-light-on-surface-variant">
               Tingkat Kehadiran
@@ -280,7 +299,7 @@ export function DashboardAdminScreen({
           </div>
         </article>
 
-        <article className="h-full bg-light-surface-container-lowest text-light-on-surface rounded-lg border border-light-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-sm">
+        <article className="hover-card h-full bg-light-surface-container-lowest text-light-on-surface rounded-lg border border-light-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-sm">
           <div className="flex items-center justify-between gap-gutter-xs">
             <span className="font-body text-label-sm text-light-on-surface-variant">
               Hadir Hari Ini
@@ -298,11 +317,12 @@ export function DashboardAdminScreen({
             </span>
             <span className="font-body text-label-sm text-light-on-surface-variant">
               {guruList.length} Guru • {tuList.length} TU
+              {yayasanList.length > 0 ? ` • ${yayasanList.length} Yayasan` : ''}
             </span>
           </div>
         </article>
 
-        <article className="h-full bg-light-surface-container-lowest text-light-on-surface rounded-lg border border-light-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-sm">
+        <article className="hover-card h-full bg-light-surface-container-lowest text-light-on-surface rounded-lg border border-light-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-sm">
           <div className="flex items-center justify-between gap-gutter-xs">
             <span className="font-body text-label-sm text-light-on-surface-variant">
               Keterlambatan
@@ -324,7 +344,7 @@ export function DashboardAdminScreen({
           </div>
         </article>
 
-        <article className="h-full bg-light-surface-container-lowest text-light-on-surface rounded-lg border border-light-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-sm">
+        <article className="hover-card h-full bg-light-surface-container-lowest text-light-on-surface rounded-lg border border-light-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-sm">
           <div className="flex items-center justify-between gap-gutter-xs">
             <span className="font-body text-label-sm text-light-on-surface-variant">
               Izin &amp; Tugas Dinas
@@ -345,10 +365,13 @@ export function DashboardAdminScreen({
             </span>
           </div>
         </article>
-      </section>
+        </section>
+      </ScrollReveal>
 
       {/* Grafik Tren Kehadiran */}
-      <section className="no-print bg-light-surface-container-lowest text-light-on-surface rounded-xl border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+      <ParallaxLayer offset={16}>
+        <ScrollReveal delay={0.08}>
+          <section className="no-print bg-light-surface-container-lowest text-light-on-surface rounded-xl border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-xs">
           <div>
             <h2 className="font-headline text-headline-sm text-light-on-surface">
@@ -381,7 +404,9 @@ export function DashboardAdminScreen({
             </BarChart>
           </ResponsiveContainer>
         </div>
-      </section>
+          </section>
+        </ScrollReveal>
+      </ParallaxLayer>
 
       {/* Form Cepat Catat Izin / Dinas */}
       <AnimatePresence initial={false}>
@@ -480,7 +505,8 @@ export function DashboardAdminScreen({
       <main className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start flex-1">
         {/* Tabel Rekap Kehadiran Guru & TU */}
         <section className="lg:col-span-8">
-          <article className="bg-light-surface-container-lowest text-light-on-surface rounded-xl border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <ScrollReveal delay={0.05}>
+            <article className="bg-light-surface-container-lowest text-light-on-surface rounded-xl border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
             <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-md">
               <div className="flex flex-col gap-gutter-xs">
                 <h2 className="font-headline text-headline-sm text-light-on-surface">
@@ -515,7 +541,7 @@ export function DashboardAdminScreen({
                   role="group"
                   aria-label="Filter unit kerja"
                 >
-                  {(['semua', 'Guru', 'Tata Usaha'] as const).map((unit) => {
+                  {(['semua', 'Guru', 'Tata Usaha', 'Yayasan'] as const).map((unit) => {
                     const active = unitFilter === unit;
                     return (
                       <button
@@ -678,13 +704,16 @@ export function DashboardAdminScreen({
                 </tbody>
               </table>
             </div>
-          </article>
+            </article>
+          </ScrollReveal>
         </section>
 
         {/* Kolom Kanan: Perbandingan Unit & Daftar Izin/Dinas */}
-        <aside className="lg:col-span-4 flex flex-col gap-gutter-lg">
+        <aside className="lg:col-span-4">
+          <ParallaxLayer offset={24} className="flex flex-col gap-gutter-lg">
           {/* Ringkasan Persentase per Unit */}
-          <article className="bg-light-surface-container-lowest text-light-on-surface rounded-xl border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <ScrollReveal delay={0.1}>
+            <article className="bg-light-surface-container-lowest text-light-on-surface rounded-xl border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
             <h2 className="font-headline text-headline-sm text-light-on-surface">
               Kedisiplinan per Unit
             </h2>
@@ -740,10 +769,12 @@ export function DashboardAdminScreen({
                 </span>
               </div>
             </div>
-          </article>
+            </article>
+          </ScrollReveal>
 
           {/* Daftar Izin & Tugas Dinas */}
-          <article className="bg-light-surface-container-lowest text-light-on-surface rounded-xl border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <ScrollReveal delay={0.16}>
+            <article className="bg-light-surface-container-lowest text-light-on-surface rounded-xl border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
             <div className="flex items-center justify-between gap-gutter-sm">
               <h2 className="font-headline text-headline-sm text-light-on-surface">
                 Izin &amp; Tugas Dinas
@@ -807,7 +838,9 @@ export function DashboardAdminScreen({
                 );
               })}
             </ul>
-          </article>
+            </article>
+          </ScrollReveal>
+          </ParallaxLayer>
         </aside>
       </main>
 

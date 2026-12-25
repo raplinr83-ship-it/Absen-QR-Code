@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useState } from 'react';
 import { modalBackdropVariants, modalDialogVariants } from '../../components/motion';
 import { SchoolLogo } from '../../components/SchoolLogo';
+import { ScrollReveal } from '../../components/ScrollReveal';
 import { StaffIdCard } from '../../components/StaffIdCard';
 import { getInitials, useAttendance } from '../../context/AttendanceContext';
 import { PegawaiScreen } from '../../types';
@@ -64,25 +65,28 @@ export function ProfilGuruScreen({ onNavigate, onLogout }: ProfilGuruScreenProps
       {/* Konten Profil */}
       <main className="flex-1 px-gutter-md py-gutter-lg flex flex-col gap-gutter-lg">
         {/* Kartu Identitas Utama */}
-        <article className="no-print bg-light-surface-container-lowest text-light-on-surface rounded-xl border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col items-center text-center gap-gutter-sm">
-          <div className="w-16 h-16 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center">
-            <span className="font-headline text-headline-md">{initials}</span>
-          </div>
-          <div className="flex flex-col gap-gutter-xs">
-            <h2 className="font-headline text-headline-sm text-light-on-surface">{profile.name}</h2>
-            <p className="font-body text-body-md text-light-on-surface-variant">
-              {profile.role} • {profile.unit}
-            </p>
-          </div>
-          <div className="px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low border border-light-outline-variant">
-            <span className="font-mono text-mono-sm text-light-on-surface tabular-nums">
-              {isGoogleAuth && authEmail ? authEmail : `NIY: ${profile.niy}`}
-            </span>
-          </div>
-        </article>
+        <ScrollReveal>
+          <article className="no-print bg-light-surface-container-lowest text-light-on-surface rounded-xl border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col items-center text-center gap-gutter-sm">
+            <div className="w-16 h-16 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center">
+              <span className="font-headline text-headline-md">{initials}</span>
+            </div>
+            <div className="flex flex-col gap-gutter-xs">
+              <h2 className="font-headline text-headline-sm text-light-on-surface">{profile.name}</h2>
+              <p className="font-body text-body-md text-light-on-surface-variant">
+                {profile.role} • {profile.unit}
+              </p>
+            </div>
+            <div className="px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low border border-light-outline-variant">
+              <span className="font-mono text-mono-sm text-light-on-surface tabular-nums">
+                {isGoogleAuth && authEmail ? authEmail : `NIY: ${profile.niy}`}
+              </span>
+            </div>
+          </article>
+        </ScrollReveal>
 
         {/* Kartu ID QR Digital (Ikut tercetak saat menekan Cetak Kartu Saya) */}
-        <section className="flex flex-col gap-gutter-sm">
+        <ScrollReveal delay={0.08}>
+          <section className="flex flex-col gap-gutter-sm">
           <div className="no-print flex items-center justify-between gap-gutter-sm">
             <h3 className="font-headline text-title-md text-light-on-surface">
               Kartu ID QR Saya
@@ -108,10 +112,12 @@ export function ProfilGuruScreen({ onNavigate, onLogout }: ProfilGuruScreenProps
               scheduleConfig={scheduleConfig}
             />
           </div>
-        </section>
+          </section>
+        </ScrollReveal>
 
         {/* Ringkasan Kehadiran Bulan Ini */}
-        <section className="no-print flex flex-col gap-gutter-sm">
+        <ScrollReveal delay={0.12}>
+          <section className="no-print flex flex-col gap-gutter-sm">
           <div className="flex items-center justify-between gap-gutter-sm">
             <h3 className="font-headline text-title-md text-light-on-surface">
               Ringkasan Kehadiran
@@ -145,10 +151,12 @@ export function ProfilGuruScreen({ onNavigate, onLogout }: ProfilGuruScreenProps
               <span className="font-body text-label-sm text-light-on-surface-variant">Izin</span>
             </article>
           </div>
-        </section>
+          </section>
+        </ScrollReveal>
 
         {/* Informasi Kepegawaian & Jadwal */}
-        <section className="no-print flex flex-col gap-gutter-sm">
+        <ScrollReveal delay={0.16}>
+          <section className="no-print flex flex-col gap-gutter-sm">
           <h3 className="font-headline text-title-md text-light-on-surface">
             Informasi Kepegawaian
           </h3>
@@ -185,13 +193,16 @@ export function ProfilGuruScreen({ onNavigate, onLogout }: ProfilGuruScreenProps
               <span className="font-body text-label-lg text-light-on-surface">
                 {profile.access === 'Admin Utama'
                   ? 'Admin Utama'
+                  : profile.access === 'Direktur Pendidikan'
+                  ? 'Direktur Pendidikan'
                   : profile.access === 'Pemantau'
                   ? 'Kepala Sekolah'
                   : 'Guru / Staf'}
               </span>
             </div>
           </div>
-        </section>
+          </section>
+        </ScrollReveal>
 
         {/* Akun Google & Bantuan TU */}
         <section className="no-print flex flex-col gap-gutter-sm">

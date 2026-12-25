@@ -1,6 +1,8 @@
 import { FormEvent, useState } from 'react';
+import { ParallaxBackdrop } from '../../components/ParallaxLayer';
 import { PWAInstallButton } from '../../components/PWAInstallButton';
 import { SchoolLogo } from '../../components/SchoolLogo';
+import { ScrollReveal } from '../../components/ScrollReveal';
 import { useAttendance } from '../../context/AttendanceContext';
 
 const SCHOOL_BG_IMAGE =
@@ -45,12 +47,13 @@ export function LoginPegawaiScreen({ onLoginSuccess }: LoginPegawaiScreenProps) 
 
   return (
     <div className="relative min-h-[calc(100vh-56px)] lg:min-h-screen w-full overflow-hidden flex items-center justify-center lg:justify-end px-gutter-md sm:px-gutter-xl py-gutter-xl">
-      {/* Latar Belakang Gambar Sekolah SDIT Al Izzah Pohuwato */}
-      <img
+      {/* Latar Belakang Gambar Sekolah SDIT Al Izzah Pohuwato dengan Efek Parallax */}
+      <ParallaxBackdrop
         src={SCHOOL_BG_IMAGE}
         alt="Gedung SDIT Al Izzah Pohuwato"
-        referrerPolicy="no-referrer"
-        className="absolute inset-0 w-full h-full object-cover object-left lg:object-center select-none pointer-events-none"
+        imgClassName="object-left lg:object-center"
+        pointerStrength={14}
+        scrollStrength={28}
       />
 
       {/* Lapisan Scrim Kontras Lembut agar Kartu Login Tetap Terbaca Jelas */}
@@ -62,7 +65,8 @@ export function LoginPegawaiScreen({ onLoginSuccess }: LoginPegawaiScreenProps) 
       {/* Kontainer Kartu Login */}
       <div className="relative z-10 w-full max-w-[430px] flex flex-col gap-gutter-md">
         {/* Kartu Login Pegawai */}
-        <main className="w-full">
+        <ScrollReveal className="w-full">
+          <main className="w-full">
           <article className="bg-light-surface-container-lowest/95 backdrop-blur-md text-light-on-surface rounded-xl border border-light-outline-variant p-gutter-lg shadow-xl flex flex-col gap-gutter-md">
             {/* Identitas Sekolah di dalam Kartu */}
             <header className="flex items-center gap-gutter-sm pb-gutter-sm border-b border-light-outline-variant">
@@ -203,7 +207,8 @@ export function LoginPegawaiScreen({ onLoginSuccess }: LoginPegawaiScreenProps) 
               </p>
             </footer>
           </article>
-        </main>
+          </main>
+        </ScrollReveal>
       </div>
     </div>
   );

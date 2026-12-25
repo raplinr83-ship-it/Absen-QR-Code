@@ -6,7 +6,9 @@ import {
   panelCollapseVariants,
   SMOOTH_SPRING,
 } from '../components/motion';
+import { ParallaxLayer } from '../components/ParallaxLayer';
 import { SchoolLogo } from '../components/SchoolLogo';
+import { ScrollReveal } from '../components/ScrollReveal';
 import { getInitials, useAttendance } from '../context/AttendanceContext';
 import { BOOTSTRAPPED_ADMIN_EMAIL } from '../lib/firebase';
 import { AccessRole, StaffMember, UnitKerja } from '../types';
@@ -38,6 +40,8 @@ export function KelolaGuruScreen({ onBackToRecap, onOpenCetakKartu }: KelolaGuru
     updateScheduleConfig,
     seedCloudDemoData,
     updateCloudUserRole,
+    approveCloudUser,
+    rejectCloudUser,
   } = useAttendance();
 
   const [formOpen, setFormOpen] = useState(false);
@@ -58,6 +62,15 @@ export function KelolaGuruScreen({ onBackToRecap, onOpenCetakKartu }: KelolaGuru
   >({});
   const [savingUid, setSavingUid] = useState<string | null>(null);
   const [userRoleNotice, setUserRoleNotice] = useState<{ ok: boolean; message: string } | null>(
+    null
+  );
+  const [approvalDrafts, setApprovalDrafts] = useState<
+    Record<string, { access: AccessRole; staffId: string }>
+  >({});
+  const [approvalBusyUid, setApprovalBusyUid] = useState<string | null>(null);
+  const [rejectingUid, setRejectingUid] = useState<string | null>(null);
+  const [rejectNote, setRejectNote] = useState('');
+  const [approvalNotice, setApprovalNotice] = useState<{ ok: boolean; message: string } | null>(
     null
   );
 
@@ -124,6 +137,33 @@ export function KelolaGuruScreen({ onBackToRecap, onOpenCetakKartu }: KelolaGuru
     const res = await updateCloudUserRole(uid, draft.access, draft.staffId || undefined);
     setUserRoleNotice(res);
     setSavingUid(null);
+  };
+
+  const pendingCloudUsers = cloudUsers.filter((u) => u.profileStatus === 'pending');
+
+  const handleApproveUser = async (
+    uid: string,
+    defaultAccess: AccessRole,
+    defaultStaffId: string
+  ) => {
+    const draft = approvalDrafts[uid] ?? { access: defaultAccess, staffId: defaultStaffId };
+    setApprovalBusyUid(uid);
+    setApprovalNotice(null);
+    const res = await approveCloudUser(uid, draft.access, draft.staffId);
+    setApprovalNotice(res);
+    setApprovalBusyUid(null);
+  };
+
+  const handleRejectUser = async (uid: string) => {
+    setApprovalBusyUid(uid);
+    setApprovalNotice(null);
+    const res = await rejectCloudUser(uid, rejectNote);
+    setApprovalNotice(res);
+    if (res.ok) {
+      setRejectingUid(null);
+      setRejectNote('');
+    }
+    setApprovalBusyUid(null);
   };
 
   const filteredStaff = staffList.filter((item) => {
@@ -382,6 +422,7 @@ export function KelolaGuruScreen({ onBackToRecap, onOpenCetakKartu }: KelolaGuru
               >
                 <option value="Guru">Guru</option>
                 <option value="Tata Usaha">Tata Usaha</option>
+                <option value="Yayasan">Yayasan</option>
               </select>
             </div>
 
@@ -395,11 +436,18 @@ export function KelolaGuruScreen({ onBackToRecap, onOpenCetakKartu }: KelolaGuru
               <select
                 id="input-access"
                 value={inputAccess}
-                onChange={(e) => setInputAccess(e.target.value as AccessRole)}
+                onChange={(e) => {
+                  const nextAccess = e.target.value as AccessRole;
+                  setInputAccess(nextAccess);
+                  if (nextAccess === 'Direktur Pendidikan') {
+                    setInputUnit('Yayasan');
+                  }
+                }}
                 className="min-h-[44px] px-gutter-sm rounded-md bg-light-surface-container-low border border-light-outline-variant font-body text-body-md text-light-on-surface"
               >
                 <option value="Pengguna">Guru / Staf (Scan QR)</option>
                 <option value="Pemantau">Kepala Sekolah (Pemantau)</option>
+                <option value="Direktur Pendidikan">Direktur Pendidikan</option>
                 <option value="Admin Utama">Operator Sekolah (Admin Utama)</option>
               </select>
             </div>
@@ -425,11 +473,180 @@ export function KelolaGuruScreen({ onBackToRecap, onOpenCetakKartu }: KelolaGuru
         )}
       </AnimatePresence>
 
+      {/* Panel Pengajuan Akun Menunggu Persetujuan Admin */}
+      {isCloudConnected && currentUser?.access === 'Admin Utama' && (pendingCloudUsers.length > 0 || approvalNotice) && (
+        <ScrollReveal>
+          <section className="bg-light-surface-container-lowest text-light-on-surface rounded-xl border border-gold-accent p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-sm">
+              <div className="flex flex-col gap-gutter-xs">
+                <h2 className="font-headline text-headline-sm text-light-on-surface flex items-center gap-gutter-xs">
+                  <span className="material-symbols-outlined text-title-md text-warning" aria-hidden="true">
+                    pending_actions
+                  </span>
+                  <span>Pengajuan Akun Baru Menunggu Persetujuan</span>
+                </h2>
+                <p className="font-body text-body-md text-light-on-surface-variant">
+                  Tinjau data guru/staf yang baru melengkapi profil saat login Google pertama kali, lalu setujui untuk mengaktifkan akun presensi mereka.
+                </p>
+              </div>
+              <span className="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container font-mono text-mono-sm shrink-0">
+                {pendingCloudUsers.length} Menunggu
+              </span>
+            </header>
+
+            {approvalNotice && (
+              <p
+                role="status"
+                className={`px-gutter-sm py-gutter-xs rounded-md font-body text-label-sm ${
+                  approvalNotice.ok
+                    ? 'bg-success-container text-on-success-container'
+                    : 'bg-light-error-container text-light-on-error-container'
+                }`}
+              >
+                {approvalNotice.message}
+              </p>
+            )}
+
+            <div className="flex flex-col gap-gutter-sm">
+              {pendingCloudUsers.map((u) => {
+                const defaultAccess: AccessRole = u.requestedRoleAccess ?? 'Pengguna';
+                const draft = approvalDrafts[u.uid] ?? {
+                  access: defaultAccess,
+                  staffId: u.staffId || '__create__',
+                };
+                const isRejecting = rejectingUid === u.uid;
+                const busy = approvalBusyUid === u.uid;
+
+                return (
+                  <div
+                    key={u.uid}
+                    className="p-gutter-md rounded-lg bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-gutter-sm"
+                  >
+                    <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-gutter-md">
+                      <div className="flex flex-col gap-1 min-w-0">
+                        <div className="flex flex-wrap items-center gap-gutter-xs">
+                          <span className="font-headline text-title-md text-light-on-surface">
+                            {u.requestedName || u.displayName}
+                          </span>
+                          <span className="px-2 py-0.5 rounded-full bg-light-surface-container border border-light-outline-variant font-body text-label-sm text-light-on-surface-variant">
+                            {u.requestedUnit || 'Guru'}
+                          </span>
+                        </div>
+                        <span className="font-mono text-mono-sm text-light-on-surface-variant">
+                          {u.email} • NIY/NIP: {u.requestedNiy || '—'}
+                        </span>
+                        <span className="font-body text-label-sm text-light-on-surface-variant">
+                          Jabatan: <strong className="text-light-on-surface">{u.requestedRole || '—'}</strong> • Usulan peran:{' '}
+                          <strong className="text-light-on-surface">
+                            {u.requestedRoleAccess === 'Pemantau'
+                              ? 'Kepala Sekolah'
+                              : u.requestedRoleAccess === 'Direktur Pendidikan'
+                              ? 'Direktur Pendidikan'
+                              : 'Guru / Staf'}
+                          </strong>
+                        </span>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-gutter-xs shrink-0">
+                        <select
+                          aria-label={`Peran disetujui untuk ${u.email}`}
+                          value={draft.access}
+                          onChange={(e) =>
+                            setApprovalDrafts((prev) => ({
+                              ...prev,
+                              [u.uid]: {
+                                ...draft,
+                                access: e.target.value as AccessRole,
+                              },
+                            }))
+                          }
+                          className="min-h-[40px] px-gutter-sm rounded-md bg-light-surface-container-lowest border border-light-outline-variant font-body text-label-sm text-light-on-surface"
+                        >
+                          <option value="Pengguna">Guru / Staf</option>
+                          <option value="Pemantau">Kepala Sekolah</option>
+                          <option value="Direktur Pendidikan">Direktur Pendidikan</option>
+                          <option value="Admin Utama">Admin Utama</option>
+                        </select>
+
+                        <select
+                          aria-label={`Tautan pegawai untuk ${u.email}`}
+                          value={draft.staffId}
+                          onChange={(e) =>
+                            setApprovalDrafts((prev) => ({
+                              ...prev,
+                              [u.uid]: {
+                                ...draft,
+                                staffId: e.target.value,
+                              },
+                            }))
+                          }
+                          className="min-h-[40px] max-w-[220px] px-gutter-sm rounded-md bg-light-surface-container-lowest border border-light-outline-variant font-body text-label-sm text-light-on-surface"
+                        >
+                          <option value="__create__">+ Buat Data Pegawai Baru</option>
+                          {staffList.map((st) => (
+                            <option key={st.id} value={st.id}>
+                              Tautkan: {st.name}
+                            </option>
+                          ))}
+                        </select>
+
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => void handleApproveUser(u.uid, defaultAccess, u.staffId || '__create__')}
+                          className="min-h-[40px] px-gutter-md rounded-md bg-light-primary text-light-on-primary font-body text-label-sm hover:bg-light-primary-container transition-colors disabled:opacity-50 whitespace-nowrap"
+                        >
+                          {busy && !isRejecting ? 'Menyetujui...' : 'Setujui'}
+                        </button>
+
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => {
+                            setRejectingUid(isRejecting ? null : u.uid);
+                            setRejectNote('');
+                          }}
+                          className="min-h-[40px] px-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest text-light-error font-body text-label-sm hover:bg-light-error-container/50 transition-colors disabled:opacity-50 whitespace-nowrap"
+                        >
+                          {isRejecting ? 'Batal' : 'Tolak'}
+                        </button>
+                      </div>
+                    </div>
+
+                    {isRejecting && (
+                      <div className="flex flex-col sm:flex-row gap-gutter-xs pt-gutter-xs border-t border-light-outline-variant">
+                        <input
+                          type="text"
+                          maxLength={200}
+                          value={rejectNote}
+                          onChange={(e) => setRejectNote(e.target.value)}
+                          placeholder="Alasan / catatan perbaikan untuk guru (mis. NIY belum lengkap)..."
+                          className="flex-1 min-h-[38px] px-gutter-sm rounded-md bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-md text-light-on-surface"
+                        />
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => void handleRejectUser(u.uid)}
+                          className="min-h-[38px] px-gutter-md rounded-md bg-light-error text-white font-body text-label-sm hover:opacity-90 transition-opacity whitespace-nowrap"
+                        >
+                          Kirim Pengembalian
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        </ScrollReveal>
+      )}
+
       {/* Konten Utama: 8/12 Tabel Data Guru & TU + 4/12 Pengaturan Admin */}
       <main className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start flex-1">
         {/* Kolom Kiri: Daftar & CRUD Data Guru & Tata Usaha */}
         <section className="lg:col-span-8">
-          <article className="bg-light-surface-container-lowest text-light-on-surface rounded-xl border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <ScrollReveal>
+            <article className="bg-light-surface-container-lowest text-light-on-surface rounded-xl border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
             <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-md">
               <div className="flex flex-col gap-gutter-xs">
                 <h2 className="font-headline text-headline-sm text-light-on-surface">
@@ -464,7 +681,7 @@ export function KelolaGuruScreen({ onBackToRecap, onOpenCetakKartu }: KelolaGuru
                   role="group"
                   aria-label="Filter unit"
                 >
-                  {(['semua', 'Guru', 'Tata Usaha'] as const).map((unit) => {
+                  {(['semua', 'Guru', 'Tata Usaha', 'Yayasan'] as const).map((unit) => {
                     const active = activeUnit === unit;
                     return (
                       <button
@@ -526,6 +743,8 @@ export function KelolaGuruScreen({ onBackToRecap, onOpenCetakKartu }: KelolaGuru
                     let accessBadge = 'bg-light-surface-container text-light-on-surface';
                     if (item.access === 'Admin Utama') {
                       accessBadge = 'bg-success-container text-on-success-container';
+                    } else if (item.access === 'Direktur Pendidikan') {
+                      accessBadge = 'bg-gold-accent/20 text-light-on-surface border border-gold-accent/50';
                     } else if (item.access === 'Pemantau') {
                       accessBadge = 'bg-warning-container text-on-warning-container';
                     }
@@ -592,18 +811,20 @@ export function KelolaGuruScreen({ onBackToRecap, onOpenCetakKartu }: KelolaGuru
                 </tbody>
               </table>
             </div>
-          </article>
+            </article>
+          </ScrollReveal>
 
           {/* Panel Akun Google Terdaftar (Admin Utama & Cloud Aktif) */}
           {isCloudConnected && currentUser?.access === 'Admin Utama' && (
-            <article className="mt-gutter-lg bg-light-surface-container-lowest text-light-on-surface rounded-xl border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <ScrollReveal delay={0.08}>
+              <article className="mt-gutter-lg bg-light-surface-container-lowest text-light-on-surface rounded-xl border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
               <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-sm">
                 <div className="flex flex-col gap-gutter-xs">
                   <h2 className="font-headline text-headline-sm text-light-on-surface">
                     Akun Google Terdaftar
                   </h2>
                   <p className="font-body text-body-md text-light-on-surface-variant">
-                    Atur peran akses (Guru, Kepala Sekolah, atau Admin Utama) serta tautkan akun Google ke data pegawai.
+                    Atur peran akses (Guru, Kepala Sekolah, Direktur Pendidikan, atau Admin Utama) serta tautkan akun Google ke data pegawai.
                   </p>
                 </div>
                 <span className="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container border border-light-outline-variant font-mono text-mono-sm text-light-on-surface-variant shrink-0">
@@ -685,6 +906,27 @@ export function KelolaGuruScreen({ onBackToRecap, onOpenCetakKartu }: KelolaGuru
                                     Admin Utama Permanen
                                   </span>
                                 )}
+                                {!isProtected && (
+                                  <span
+                                    className={`mt-1 inline-flex self-start items-center px-2 py-0.5 rounded-full font-body text-label-sm ${
+                                      u.profileStatus === 'approved'
+                                        ? 'bg-success-container text-on-success-container'
+                                        : u.profileStatus === 'pending'
+                                        ? 'bg-warning-container text-on-warning-container'
+                                        : u.profileStatus === 'rejected'
+                                        ? 'bg-light-error-container text-light-on-error-container'
+                                        : 'bg-light-surface-container text-light-on-surface-variant'
+                                    }`}
+                                  >
+                                    {u.profileStatus === 'approved'
+                                      ? 'Disetujui'
+                                      : u.profileStatus === 'pending'
+                                      ? 'Menunggu Persetujuan'
+                                      : u.profileStatus === 'rejected'
+                                      ? 'Perlu Perbaikan'
+                                      : 'Belum Lengkapi Profil'}
+                                  </span>
+                                )}
                               </div>
                             </td>
                             <td className="px-gutter-md py-gutter-sm">
@@ -705,6 +947,7 @@ export function KelolaGuruScreen({ onBackToRecap, onOpenCetakKartu }: KelolaGuru
                               >
                                 <option value="Pengguna">Guru / Staf (Pengguna)</option>
                                 <option value="Pemantau">Kepala Sekolah (Pemantau)</option>
+                                <option value="Direktur Pendidikan">Direktur Pendidikan</option>
                                 <option value="Admin Utama">Admin Utama</option>
                               </select>
                             </td>
@@ -750,14 +993,17 @@ export function KelolaGuruScreen({ onBackToRecap, onOpenCetakKartu }: KelolaGuru
                   </table>
                 </div>
               )}
-            </article>
+              </article>
+            </ScrollReveal>
           )}
         </section>
 
         {/* Kolom Kanan: Pengaturan Admin Aplikasi (Operator Sekolah) */}
-        <aside className="lg:col-span-4 flex flex-col gap-gutter-lg">
+        <aside className="lg:col-span-4">
+          <ParallaxLayer offset={22} className="flex flex-col gap-gutter-lg">
           {/* Penunjukan Admin Utama */}
-          <article className="bg-light-surface-container-lowest text-light-on-surface rounded-xl border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <ScrollReveal delay={0.06}>
+            <article className="hover-card bg-light-surface-container-lowest text-light-on-surface rounded-xl border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
             <div className="flex items-start justify-between gap-gutter-sm">
               <div className="flex flex-col gap-gutter-xs">
                 <h2 className="font-headline text-headline-sm text-light-on-surface">
@@ -858,10 +1104,12 @@ export function KelolaGuruScreen({ onBackToRecap, onOpenCetakKartu }: KelolaGuru
                 )}
               </div>
             )}
-          </article>
+            </article>
+          </ScrollReveal>
 
           {/* Pengaturan Hak Akses Peran */}
-          <article className="bg-light-surface-container-lowest text-light-on-surface rounded-xl border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <ScrollReveal delay={0.12}>
+            <article className="hover-card bg-light-surface-container-lowest text-light-on-surface rounded-xl border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
             <h2 className="font-headline text-headline-sm text-light-on-surface">
               Izin Akses Peran
             </h2>
@@ -935,10 +1183,12 @@ export function KelolaGuruScreen({ onBackToRecap, onOpenCetakKartu }: KelolaGuru
                 />
               </label>
             </div>
-          </article>
+            </article>
+          </ScrollReveal>
 
           {/* Pengaturan Jam Masuk, Batas Telat & Suara Kiosk */}
-          <article className="bg-light-surface-container-lowest text-light-on-surface rounded-xl border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <ScrollReveal delay={0.18}>
+            <article className="hover-card bg-light-surface-container-lowest text-light-on-surface rounded-xl border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
             <div className="flex flex-col gap-gutter-xs">
               <h2 className="font-headline text-headline-sm text-light-on-surface">
                 Jadwal &amp; Suara Kiosk QR
@@ -1035,7 +1285,9 @@ export function KelolaGuruScreen({ onBackToRecap, onOpenCetakKartu }: KelolaGuru
                 Tes Bunyi
               </button>
             </div>
-          </article>
+            </article>
+          </ScrollReveal>
+          </ParallaxLayer>
         </aside>
       </main>
 

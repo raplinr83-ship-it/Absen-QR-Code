@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { useMemo, useState } from 'react';
 import { SMOOTH_SPRING } from '../components/motion';
 import { SchoolLogo } from '../components/SchoolLogo';
+import { ScrollReveal } from '../components/ScrollReveal';
 import { CardOrientation, StaffIdCard } from '../components/StaffIdCard';
 import { useAttendance } from '../context/AttendanceContext';
 import { UnitKerja } from '../types';
@@ -115,7 +116,8 @@ export function CetakKartuScreen({ onBack }: CetakKartuScreenProps) {
       </header>
 
       {/* Panel Pengaturan Cetak & Pemilihan Pegawai (Non-print) */}
-      <section className="no-print bg-light-surface-container-lowest border border-light-outline-variant rounded-xl p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+      <ScrollReveal>
+        <section className="no-print bg-light-surface-container-lowest border border-light-outline-variant rounded-xl p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-gutter-md">
           {/* Pencarian & Filter Unit */}
           <div className="flex flex-wrap items-center gap-gutter-sm">
@@ -141,7 +143,7 @@ export function CetakKartuScreen({ onBack }: CetakKartuScreenProps) {
               role="group"
               aria-label="Filter unit kerja"
             >
-              {(['semua', 'Guru', 'Tata Usaha'] as const).map((unit) => {
+              {(['semua', 'Guru', 'Tata Usaha', 'Yayasan'] as const).map((unit) => {
                 const active = unitFilter === unit;
                 return (
                   <button
@@ -276,7 +278,8 @@ export function CetakKartuScreen({ onBack }: CetakKartuScreenProps) {
             })}
           </div>
         </div>
-      </section>
+        </section>
+      </ScrollReveal>
 
       {/* Judul Kecil Saat Dicetak */}
       <div className="print-only mb-4 pb-2 border-b border-light-outline-variant flex items-center justify-between text-light-on-surface">

@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { FormEvent, useState } from 'react';
 import { panelCollapseVariants } from '../../components/motion';
 import { SchoolLogo } from '../../components/SchoolLogo';
+import { ScrollReveal } from '../../components/ScrollReveal';
 import { useAttendance } from '../../context/AttendanceContext';
 import { LeaveRecord, PegawaiScreen } from '../../types';
 import { MobileBottomNav } from './MobileBottomNav';
@@ -83,7 +84,8 @@ export function RiwayatAbsensiScreen({ onNavigate }: RiwayatAbsensiScreenProps) 
       {/* Konten Utama */}
       <main className="flex-1 px-gutter-md py-gutter-lg flex flex-col gap-gutter-lg">
         {/* Ringkasan Bulan Berjalan */}
-        <section className="grid grid-cols-3 gap-gutter-sm items-stretch">
+        <ScrollReveal>
+          <section className="grid grid-cols-3 gap-gutter-sm items-stretch">
           <article className="h-full bg-light-surface-container-lowest text-light-on-surface rounded-lg border border-light-outline-variant p-gutter-md flex flex-col items-center justify-center gap-gutter-xs text-center">
             <span className="font-headline text-headline-md text-light-primary tabular-nums">
               {hadirTotal}
@@ -106,7 +108,8 @@ export function RiwayatAbsensiScreen({ onNavigate }: RiwayatAbsensiScreenProps) 
             </span>
             <span className="font-body text-label-sm text-light-on-surface-variant">Izin</span>
           </article>
-        </section>
+          </section>
+        </ScrollReveal>
 
         {/* Pengajuan Izin / Sakit / Tugas Dinas oleh Guru */}
         <section className="flex flex-col gap-gutter-sm">
@@ -298,43 +301,42 @@ export function RiwayatAbsensiScreen({ onNavigate }: RiwayatAbsensiScreenProps) 
               const iconName = isLate ? 'schedule' : 'check_circle';
 
               return (
-                <article
-                  key={item.id}
-                  className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-sm"
-                >
-                  <div className="flex items-center justify-between gap-gutter-sm">
-                    <span className="font-body text-title-md text-light-on-surface">
-                      {item.date}
-                    </span>
-                    <span
-                      className={`inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full whitespace-nowrap ${badgeClass}`}
-                    >
-                      <span className="material-symbols-outlined text-label-sm" aria-hidden="true">
-                        {iconName}
+                <ScrollReveal key={item.id} delay={0.04}>
+                  <article className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
+                    <div className="flex items-center justify-between gap-gutter-sm">
+                      <span className="font-body text-title-md text-light-on-surface">
+                        {item.date}
                       </span>
-                      <span className="font-body text-label-sm">{item.status}</span>
-                    </span>
-                  </div>
+                      <span
+                        className={`inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full whitespace-nowrap ${badgeClass}`}
+                      >
+                        <span className="material-symbols-outlined text-label-sm" aria-hidden="true">
+                          {iconName}
+                        </span>
+                        <span className="font-body text-label-sm">{item.status}</span>
+                      </span>
+                    </div>
 
-                  <div className="grid grid-cols-2 gap-gutter-sm pt-gutter-xs border-t border-light-outline-variant">
-                    <div className="flex flex-col">
-                      <span className="font-body text-label-sm text-light-on-surface-variant">
-                        Absen Masuk
-                      </span>
-                      <span className="font-mono text-mono-md text-light-on-surface tabular-nums">
-                        {item.masuk}
-                      </span>
+                    <div className="grid grid-cols-2 gap-gutter-sm pt-gutter-xs border-t border-light-outline-variant">
+                      <div className="flex flex-col">
+                        <span className="font-body text-label-sm text-light-on-surface-variant">
+                          Absen Masuk
+                        </span>
+                        <span className="font-mono text-mono-md text-light-on-surface tabular-nums">
+                          {item.masuk}
+                        </span>
+                      </div>
+                      <div className="flex flex-col">
+                        <span className="font-body text-label-sm text-light-on-surface-variant">
+                          Absen Pulang
+                        </span>
+                        <span className="font-mono text-mono-md text-light-on-surface tabular-nums">
+                          {item.pulang}
+                        </span>
+                      </div>
                     </div>
-                    <div className="flex flex-col">
-                      <span className="font-body text-label-sm text-light-on-surface-variant">
-                        Absen Pulang
-                      </span>
-                      <span className="font-mono text-mono-md text-light-on-surface tabular-nums">
-                        {item.pulang}
-                      </span>
-                    </div>
-                  </div>
-                </article>
+                  </article>
+                </ScrollReveal>
               );
             })
           )}

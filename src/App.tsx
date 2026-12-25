@@ -1,8 +1,10 @@
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { BackToTopButton } from './components/BackToTopButton';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { pageVariants, SMOOTH_SPRING } from './components/motion';
 import { OfflineIndicator } from './components/OfflineIndicator';
+import { ScrollProgressBar } from './components/ParallaxLayer';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { SchoolLogo } from './components/SchoolLogo';
 import { AttendanceProvider, useAttendance } from './context/AttendanceContext';
@@ -11,6 +13,7 @@ import { DashboardAdminScreen } from './screens/DashboardAdminScreen';
 import { KelolaGuruScreen } from './screens/KelolaGuruScreen';
 import { KioskScreen } from './screens/KioskScreen';
 import { PanduanPresentasiScreen } from './screens/PanduanPresentasiScreen';
+import { LengkapiProfilScreen } from './screens/pegawai/LengkapiProfilScreen';
 import { MobilePegawaiPortal } from './screens/pegawai/MobilePegawaiPortal';
 import { AccessRole, AppPortal } from './types';
 
@@ -22,25 +25,29 @@ interface PortalDefinition {
 }
 
 const PORTALS: PortalDefinition[] = [
-  { id: 'pegawai', label: 'Aplikasi Pegawai', icon: 'smartphone', roles: ['guest', 'Pengguna', 'Pemantau', 'Admin Utama'] },
+  { id: 'pegawai', label: 'Aplikasi Pegawai', icon: 'smartphone', roles: ['guest', 'Pengguna', 'Pemantau', 'Direktur Pendidikan', 'Admin Utama'] },
   { id: 'kiosk', label: 'Kiosk QR', icon: 'qr_code_2', roles: ['guest', 'Admin Utama'] },
-  { id: 'admin-rekap', label: 'Dashboard Admin TU', icon: 'analytics', roles: ['Pemantau', 'Admin Utama'] },
+  { id: 'admin-rekap', label: 'Dashboard Admin TU', icon: 'analytics', roles: ['Pemantau', 'Direktur Pendidikan', 'Admin Utama'] },
   { id: 'admin-kelola', label: 'Kelola Guru', icon: 'manage_accounts', roles: ['Admin Utama'] },
-  { id: 'cetak-kartu', label: 'Cetak Kartu ID', icon: 'badge', roles: ['Pemantau', 'Admin Utama'] },
+  { id: 'cetak-kartu', label: 'Cetak Kartu ID', icon: 'badge', roles: ['Pemantau', 'Direktur Pendidikan', 'Admin Utama'] },
   { id: 'panduan', label: 'Panduan Presentasi', icon: 'slideshow', roles: ['Admin Utama'] },
 ];
 
 function getRoleLabel(access: AccessRole): string {
   if (access === 'Admin Utama') return 'Admin Utama';
+  if (access === 'Direktur Pendidikan') return 'Direktur Pendidikan';
   if (access === 'Pemantau') return 'Kepala Sekolah';
   return 'Guru / Staf';
 }
 
 function AppShell() {
-  const { kioskTheme, currentUser, logoutEmployee, authReady } = useAttendance();
+  const { kioskTheme, currentUser, logoutEmployee, authReady, needsProfileCompletion } =
+    useAttendance();
   const [activePortal, setActivePortal] = useState<AppPortal>('pegawai');
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const accountMenuRef = useRef<HTMLDivElement>(null);
 
   const activeRole: AccessRole | 'guest' = currentUser ? currentUser.access : 'guest';
 
@@ -66,10 +73,31 @@ function AppShell() {
     }
   }, [activePortal, allowedPortalIds]);
 
+  useEffect(() => {
+    if (!accountMenuOpen) return;
+    const handleClickOutside = (event: MouseEvent) => {
+      if (accountMenuRef.current && !accountMenuRef.current.contains(event.target as Node)) {
+        setAccountMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setAccountMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [accountMenuOpen]);
+
   const handleNavigatePortal = (portal: AppPortal) => {
     if (allowedPortalIds.includes(portal)) {
       setActivePortal(portal);
       setMobileMenuOpen(false);
+      setAccountMenuOpen(false);
     }
   };
 
@@ -77,6 +105,7 @@ function AppShell() {
     logoutEmployee();
     setActivePortal('pegawai');
     setMobileMenuOpen(false);
+    setAccountMenuOpen(false);
   };
 
   const isTeacherOnly = currentUser?.access === 'Pengguna';
@@ -93,6 +122,15 @@ function AppShell() {
           Memuat sesi presensi...
         </p>
       </div>
+    );
+  }
+
+  if (needsProfileCompletion) {
+    return (
+      <>
+        <LengkapiProfilScreen onLogout={handleLogout} />
+        <OfflineIndicator />
+      </>
     );
   }
 
@@ -169,14 +207,14 @@ function AppShell() {
                 type="button"
                 aria-current={active ? 'page' : undefined}
                 onClick={() => handleNavigatePortal(portal.id)}
-                className={`relative w-full flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm min-h-[44px] rounded-md font-body text-label-lg text-left whitespace-nowrap transition-colors duration-150 ${
+                className={`relative w-full flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm min-h-[44px] rounded-md font-body text-label-lg text-left whitespace-nowrap transition-all duration-150 ${
                   active
                     ? isKioskDark
                       ? 'text-dark-on-primary'
                       : 'text-light-on-primary'
                     : isKioskDark
-                    ? 'text-dark-on-surface-variant hover:text-dark-on-surface hover:bg-dark-surface-container'
-                    : 'text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container'
+                    ? 'text-dark-on-surface-variant hover:text-dark-on-surface hover:bg-dark-surface-container hover:translate-x-0.5'
+                    : 'text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container hover:translate-x-0.5'
                 }`}
               >
                 {active && (
@@ -323,7 +361,187 @@ function AppShell() {
       </AnimatePresence>
 
       {/* Area Konten Utama */}
-      <div className="flex-1 min-w-0 overflow-x-clip">
+      <div className="flex-1 min-w-0 overflow-x-clip flex flex-col">
+        {!isFullscreen && !(activePortal === 'pegawai' && !currentUser) && (
+          <header
+            className={`no-print hidden lg:flex sticky top-0 z-20 h-[56px] px-gutter-lg border-b backdrop-blur-md items-center justify-between gap-gutter-lg transition-colors duration-200 ${
+              isKioskDark
+                ? 'bg-dark-surface-container-low/90 border-dark-outline-variant text-dark-on-surface'
+                : 'bg-light-surface-container-lowest/90 border-light-outline-variant text-light-on-surface'
+            }`}
+          >
+            <div className="flex items-center gap-gutter-xs min-w-0 font-body text-label-lg">
+              <span className={`truncate ${mutedText}`}>SDIT Al Izzah Pohuwato</span>
+              <span aria-hidden="true" className={mutedText}>
+                /
+              </span>
+              <span className="truncate font-headline text-label-lg">
+                {PORTALS.find((p) => p.id === activePortal)?.label ?? 'Presensi QR'}
+              </span>
+            </div>
+            <ScrollProgressBar />
+
+            <div className="flex items-center gap-gutter-md shrink-0 font-body text-label-sm">
+              <span className={`whitespace-nowrap ${mutedText}`}>
+                {new Intl.DateTimeFormat('id-ID', {
+                  weekday: 'long',
+                  day: 'numeric',
+                  month: 'long',
+                  year: 'numeric',
+                }).format(new Date())}
+              </span>
+              {currentUser && (
+                <>
+                  <span aria-hidden="true" className={mutedText}>
+                    ·
+                  </span>
+                  <div ref={accountMenuRef} className="relative">
+                    <button
+                      type="button"
+                      aria-haspopup="menu"
+                      aria-expanded={accountMenuOpen}
+                      onClick={() => setAccountMenuOpen((open) => !open)}
+                      className={`inline-flex items-center gap-gutter-xs px-gutter-sm py-1.5 rounded-md border transition-all duration-150 whitespace-nowrap font-medium ${
+                        isKioskDark
+                          ? 'border-dark-outline-variant text-dark-on-surface hover:bg-dark-surface-container hover:border-gold-accent/70'
+                          : 'border-light-outline-variant text-light-on-surface hover:bg-light-surface-container hover:border-gold-accent/70'
+                      }`}
+                    >
+                      <span
+                        className={`material-symbols-outlined text-title-md ${
+                          isKioskDark ? 'text-dark-primary' : 'text-light-primary'
+                        }`}
+                        aria-hidden="true"
+                      >
+                        account_circle
+                      </span>
+                      <span className="max-w-[180px] truncate">{currentUser.name}</span>
+                      <span className={`font-normal ${mutedText}`}>
+                        ({getRoleLabel(currentUser.access)})
+                      </span>
+                      <span
+                        className={`material-symbols-outlined text-title-md transition-transform duration-150 ${
+                          accountMenuOpen ? 'rotate-180' : ''
+                        } ${mutedText}`}
+                        aria-hidden="true"
+                      >
+                        expand_more
+                      </span>
+                    </button>
+
+                    <AnimatePresence>
+                      {accountMenuOpen && (
+                        <motion.div
+                          role="menu"
+                          aria-label="Menu akun"
+                          initial={{ opacity: 0, y: -6, scale: 0.97 }}
+                          animate={{ opacity: 1, y: 0, scale: 1 }}
+                          exit={{ opacity: 0, y: -6, scale: 0.97 }}
+                          transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                          className={`absolute right-0 mt-2 w-60 rounded-lg border shadow-lg py-1.5 z-50 ${
+                            isKioskDark
+                              ? 'bg-dark-surface-container-low border-dark-outline-variant text-dark-on-surface'
+                              : 'bg-light-surface-container-lowest border-light-outline-variant text-light-on-surface'
+                          }`}
+                        >
+                          <div
+                            className={`px-gutter-md py-2 border-b ${
+                              isKioskDark ? 'border-dark-outline-variant' : 'border-light-outline-variant'
+                            }`}
+                          >
+                            <p className="font-body text-label-lg truncate">{currentUser.name}</p>
+                            <p className={`font-body text-label-sm truncate ${mutedText}`}>
+                              {getRoleLabel(currentUser.access)}
+                            </p>
+                          </div>
+
+                          <div className="py-1 flex flex-col">
+                            <button
+                              type="button"
+                              role="menuitem"
+                              onClick={() => handleNavigatePortal('pegawai')}
+                              className={`w-full flex items-center gap-gutter-sm px-gutter-md py-2 font-body text-label-sm text-left transition-colors duration-150 ${
+                                isKioskDark
+                                  ? 'hover:bg-dark-surface-container'
+                                  : 'hover:bg-light-surface-container'
+                              }`}
+                            >
+                              <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                                smartphone
+                              </span>
+                              <span>Aplikasi Pegawai</span>
+                            </button>
+
+                            {(currentUser.access === 'Pemantau' ||
+                              currentUser.access === 'Direktur Pendidikan' ||
+                              currentUser.access === 'Admin Utama') && (
+                              <button
+                                type="button"
+                                role="menuitem"
+                                onClick={() => handleNavigatePortal('cetak-kartu')}
+                                className={`w-full flex items-center gap-gutter-sm px-gutter-md py-2 font-body text-label-sm text-left transition-colors duration-150 ${
+                                  isKioskDark
+                                    ? 'hover:bg-dark-surface-container'
+                                    : 'hover:bg-light-surface-container'
+                                }`}
+                              >
+                                <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                                  badge
+                                </span>
+                                <span>Cetak Kartu ID</span>
+                              </button>
+                            )}
+
+                            {currentUser.access === 'Admin Utama' && (
+                              <button
+                                type="button"
+                                role="menuitem"
+                                onClick={() => handleNavigatePortal('admin-kelola')}
+                                className={`w-full flex items-center gap-gutter-sm px-gutter-md py-2 font-body text-label-sm text-left transition-colors duration-150 ${
+                                  isKioskDark
+                                    ? 'hover:bg-dark-surface-container'
+                                    : 'hover:bg-light-surface-container'
+                                }`}
+                              >
+                                <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                                  manage_accounts
+                                </span>
+                                <span>Kelola Guru</span>
+                              </button>
+                            )}
+                          </div>
+
+                          <div
+                            className={`pt-1 mt-1 border-t ${
+                              isKioskDark ? 'border-dark-outline-variant' : 'border-light-outline-variant'
+                            }`}
+                          >
+                            <button
+                              type="button"
+                              role="menuitem"
+                              onClick={handleLogout}
+                              className={`w-full flex items-center gap-gutter-sm px-gutter-md py-2 font-body text-label-sm text-left text-light-error transition-colors duration-150 ${
+                                isKioskDark
+                                  ? 'hover:bg-dark-surface-container'
+                                  : 'hover:bg-light-error-container/50'
+                              }`}
+                            >
+                              <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                                logout
+                              </span>
+                              <span>Keluar</span>
+                            </button>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                </>
+              )}
+            </div>
+          </header>
+        )}
+
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={activePortal}
@@ -362,6 +580,7 @@ function AppShell() {
         </AnimatePresence>
       </div>
       <OfflineIndicator />
+      <BackToTopButton />
     </div>
   );
 }

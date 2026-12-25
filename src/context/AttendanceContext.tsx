@@ -30,6 +30,7 @@ import {
   KioskTheme,
   LeaveRecord,
   LeaveStatus,
+  ProfileStatus,
   RolePermissions,
   ScanConfirmation,
   ScheduleConfig,
@@ -386,6 +387,90 @@ export interface CloudUserProfile {
   displayName: string;
   access: AccessRole;
   staffId?: string;
+  profileStatus: ProfileStatus;
+  requestedName?: string;
+  requestedNiy?: string;
+  requestedRole?: string;
+  requestedUnit?: UnitKerja;
+  requestedRoleAccess?: Exclude<AccessRole, 'Admin Utama'>;
+  approvalNote?: string;
+}
+
+function parseCloudUserProfile(
+  uid: string,
+  data: Record<string, unknown>,
+  fallbackEmail: string,
+  fallbackDisplayName: string,
+  isBootstrapAdmin: boolean
+): CloudUserProfile {
+  let access: AccessRole =
+    data.access === 'Admin Utama' ||
+    data.access === 'Direktur Pendidikan' ||
+    data.access === 'Pemantau' ||
+    data.access === 'Pengguna'
+      ? data.access
+      : isBootstrapAdmin
+      ? 'Admin Utama'
+      : 'Pengguna';
+  if (isBootstrapAdmin) {
+    access = 'Admin Utama';
+  }
+
+  const staffId = typeof data.staffId === 'string' && data.staffId ? data.staffId : undefined;
+  const rawStatus = data.profileStatus;
+  let profileStatus: ProfileStatus;
+  if (isBootstrapAdmin) {
+    profileStatus = 'approved';
+  } else if (
+    rawStatus === 'incomplete' ||
+    rawStatus === 'pending' ||
+    rawStatus === 'approved' ||
+    rawStatus === 'rejected'
+  ) {
+    profileStatus = rawStatus;
+  } else if (access !== 'Pengguna' || staffId) {
+    profileStatus = 'approved';
+  } else {
+    profileStatus = 'incomplete';
+  }
+
+  const requestedUnit: UnitKerja | undefined =
+    data.requestedUnit === 'Yayasan'
+      ? 'Yayasan'
+      : data.requestedUnit === 'Tata Usaha'
+      ? 'Tata Usaha'
+      : data.requestedUnit === 'Guru'
+      ? 'Guru'
+      : undefined;
+
+  const requestedRoleAccess: Exclude<AccessRole, 'Admin Utama'> | undefined =
+    data.requestedRoleAccess === 'Direktur Pendidikan'
+      ? 'Direktur Pendidikan'
+      : data.requestedRoleAccess === 'Pemantau'
+      ? 'Pemantau'
+      : data.requestedRoleAccess === 'Pengguna'
+      ? 'Pengguna'
+      : undefined;
+
+  return {
+    uid,
+    email: typeof data.email === 'string' && data.email ? data.email : fallbackEmail,
+    displayName: clampStr(
+      typeof data.displayName === 'string' && data.displayName
+        ? data.displayName
+        : fallbackDisplayName,
+      120
+    ),
+    access,
+    staffId,
+    profileStatus,
+    requestedName: typeof data.requestedName === 'string' ? data.requestedName : undefined,
+    requestedNiy: typeof data.requestedNiy === 'string' ? data.requestedNiy : undefined,
+    requestedRole: typeof data.requestedRole === 'string' ? data.requestedRole : undefined,
+    requestedUnit,
+    requestedRoleAccess,
+    approvalNote: typeof data.approvalNote === 'string' ? data.approvalNote : undefined,
+  };
 }
 
 export interface CloudActiveQrState {
@@ -420,6 +505,8 @@ interface AttendanceContextValue {
   isCloudConnected: boolean;
   cloudSyncBusy: boolean;
   cloudUsers: CloudUserProfile[];
+  cloudProfile: CloudUserProfile | null;
+  needsProfileCompletion: boolean;
   cloudActiveQrCode: string | null;
   qrRotationSeconds: number;
   setKioskSession: (session: KioskSession) => void;
@@ -430,6 +517,22 @@ interface AttendanceContextValue {
   loginEmployee: (username: string, nip: string) => { ok: boolean; error?: string; user?: StaffMember };
   loginWithGoogle: () => Promise<{ ok: boolean; error?: string; access?: AccessRole }>;
   logoutEmployee: () => void;
+  submitProfileOnboarding: (payload: {
+    name: string;
+    niy: string;
+    role: string;
+    unit: UnitKerja;
+    requestedRoleAccess: Exclude<AccessRole, 'Admin Utama'>;
+  }) => Promise<{ ok: boolean; message: string }>;
+  approveCloudUser: (
+    targetUid: string,
+    access: AccessRole,
+    linkStaffId: string
+  ) => Promise<{ ok: boolean; message: string }>;
+  rejectCloudUser: (
+    targetUid: string,
+    note: string
+  ) => Promise<{ ok: boolean; message: string }>;
   seedCloudDemoData: () => Promise<{ ok: boolean; message: string }>;
   updateCloudUserRole: (
     targetUid: string,
@@ -580,39 +683,34 @@ export function AttendanceProvider({ children }: { children: React.ReactNode }) 
 
       try {
         const snap = await getDoc(userDocRef);
+        const fallbackDisplayName = clampStr(
+          user.displayName || (isBootstrapAdmin ? 'Admin Utama Sekolah' : email.split('@')[0]),
+          120
+        );
         if (snap.exists()) {
-          const data = snap.data() as Partial<CloudUserProfile>;
-          let access: AccessRole =
-            data.access === 'Admin Utama' || data.access === 'Pemantau' || data.access === 'Pengguna'
-              ? data.access
-              : isBootstrapAdmin
-              ? 'Admin Utama'
-              : 'Pengguna';
-          if (isBootstrapAdmin && access !== 'Admin Utama') {
-            access = 'Admin Utama';
-          }
-          setCloudProfile({
-            uid: user.uid,
-            email: data.email || email,
-            displayName: clampStr(data.displayName || user.displayName || email.split('@')[0], 120),
-            access,
-            staffId: data.staffId,
-          });
+          const data = snap.data() as Record<string, unknown>;
+          setCloudProfile(
+            parseCloudUserProfile(user.uid, data, email, fallbackDisplayName, isBootstrapAdmin)
+          );
         } else {
           const access: AccessRole = isBootstrapAdmin ? 'Admin Utama' : 'Pengguna';
-          const displayName = clampStr(
-            user.displayName || (isBootstrapAdmin ? 'Admin Utama Sekolah' : email.split('@')[0]),
-            120
-          );
+          const profileStatus: ProfileStatus = isBootstrapAdmin ? 'approved' : 'incomplete';
           await setDoc(userDocRef, {
             uid: user.uid,
             email: clampStr(user.email || email, 200),
-            displayName,
+            displayName: fallbackDisplayName,
             access,
+            profileStatus,
             createdAt: serverTimestamp(),
             updatedAt: serverTimestamp(),
           });
-          setCloudProfile({ uid: user.uid, email: user.email || email, displayName, access });
+          setCloudProfile({
+            uid: user.uid,
+            email: user.email || email,
+            displayName: fallbackDisplayName,
+            access,
+            profileStatus,
+          });
         }
         setIsCloudConnected(true);
       } catch (err) {
@@ -625,13 +723,60 @@ export function AttendanceProvider({ children }: { children: React.ReactNode }) 
     return () => unsubscribe();
   }, []);
 
+  // Real-time listener on own user profile so approval/rejection reflects immediately
+  useEffect(() => {
+    if (!authReady || !firebaseUser?.emailVerified) return;
+    const email = (firebaseUser.email ?? '').trim().toLowerCase();
+    const isBootstrapAdmin = email === BOOTSTRAPPED_ADMIN_EMAIL.toLowerCase();
+    const fallbackDisplayName = clampStr(
+      firebaseUser.displayName || (isBootstrapAdmin ? 'Admin Utama Sekolah' : email.split('@')[0]),
+      120
+    );
+    const unsub = onSnapshot(
+      doc(db, 'users', firebaseUser.uid),
+      (snap) => {
+        if (!snap.exists()) return;
+        const parsed = parseCloudUserProfile(
+          firebaseUser.uid,
+          snap.data() as Record<string, unknown>,
+          email,
+          fallbackDisplayName,
+          isBootstrapAdmin
+        );
+        setCloudProfile((prev) => {
+          if (
+            prev &&
+            prev.uid === parsed.uid &&
+            prev.displayName === parsed.displayName &&
+            prev.access === parsed.access &&
+            prev.staffId === parsed.staffId &&
+            prev.profileStatus === parsed.profileStatus &&
+            prev.requestedName === parsed.requestedName &&
+            prev.requestedNiy === parsed.requestedNiy &&
+            prev.requestedRole === parsed.requestedRole &&
+            prev.requestedUnit === parsed.requestedUnit &&
+            prev.requestedRoleAccess === parsed.requestedRoleAccess &&
+            prev.approvalNote === parsed.approvalNote
+          ) {
+            return prev;
+          }
+          return parsed;
+        });
+      },
+      (err) => handleFirestoreError(err, OperationType.GET, `users/${firebaseUser.uid}`)
+    );
+    return () => unsub();
+  }, [authReady, firebaseUser]);
+
   // Bounded Firestore real-time listeners gated on verified auth
   useEffect(() => {
     if (!authReady || !firebaseUser?.emailVerified || !cloudProfile) return;
 
     const uid = firebaseUser.uid;
     const isPrivileged =
-      cloudProfile.access === 'Admin Utama' || cloudProfile.access === 'Pemantau';
+      cloudProfile.access === 'Admin Utama' ||
+      cloudProfile.access === 'Direktur Pendidikan' ||
+      cloudProfile.access === 'Pemantau';
 
     const unsubscribers: Array<() => void> = [];
 
@@ -711,9 +856,18 @@ export function AttendanceProvider({ children }: { children: React.ReactNode }) 
               username: String(d.username ?? ''),
               niy: String(d.niy ?? ''),
               role: String(d.role ?? ''),
-              unit: d.unit === 'Tata Usaha' ? 'Tata Usaha' : 'Guru',
+              unit:
+                d.unit === 'Yayasan'
+                  ? 'Yayasan'
+                  : d.unit === 'Tata Usaha'
+                  ? 'Tata Usaha'
+                  : 'Guru',
               access:
-                d.access === 'Admin Utama' || d.access === 'Pemantau' ? d.access : 'Pengguna',
+                d.access === 'Admin Utama' ||
+                d.access === 'Direktur Pendidikan' ||
+                d.access === 'Pemantau'
+                  ? d.access
+                  : 'Pengguna',
               phone: '—',
               jamMasuk: String(d.jamMasuk ?? '07:15 WITA'),
               jamPulang: String(d.jamPulang ?? '14:30 WITA'),
@@ -750,7 +904,12 @@ export function AttendanceProvider({ children }: { children: React.ReactNode }) 
               staffId: typeof d.staffId === 'string' ? d.staffId : undefined,
               name: String(d.name ?? ''),
               role: String(d.role ?? ''),
-              unit: d.unit === 'Tata Usaha' ? 'Tata Usaha' : 'Guru',
+              unit:
+                d.unit === 'Yayasan'
+                  ? 'Yayasan'
+                  : d.unit === 'Tata Usaha'
+                  ? 'Tata Usaha'
+                  : 'Guru',
               time: String(d.time ?? ''),
               dateLabel: typeof d.dateLabel === 'string' ? d.dateLabel : undefined,
               status: d.status === 'Terlambat' ? 'Terlambat' : 'Tepat Waktu',
@@ -791,7 +950,12 @@ export function AttendanceProvider({ children }: { children: React.ReactNode }) 
               dateLabel: String(d.dateLabel ?? ''),
               status:
                 d.status === 'Disetujui' || d.status === 'Ditolak' ? d.status : 'Menunggu',
-              unit: d.unit === 'Tata Usaha' ? 'Tata Usaha' : 'Guru',
+              unit:
+                d.unit === 'Yayasan'
+                  ? 'Yayasan'
+                  : d.unit === 'Tata Usaha'
+                  ? 'Tata Usaha'
+                  : 'Guru',
               ts,
             });
           });
@@ -837,15 +1001,19 @@ export function AttendanceProvider({ children }: { children: React.ReactNode }) 
           (snapshot) => {
             const list: CloudUserProfile[] = [];
             snapshot.forEach((docSnap) => {
-              const d = docSnap.data();
-              list.push({
-                uid: docSnap.id,
-                email: String(d.email ?? ''),
-                displayName: String(d.displayName ?? ''),
-                access:
-                  d.access === 'Admin Utama' || d.access === 'Pemantau' ? d.access : 'Pengguna',
-                staffId: typeof d.staffId === 'string' && d.staffId ? d.staffId : undefined,
-              });
+              const d = docSnap.data() as Record<string, unknown>;
+              const emailStr = String(d.email ?? '');
+              const isRowBootstrap =
+                emailStr.trim().toLowerCase() === BOOTSTRAPPED_ADMIN_EMAIL.toLowerCase();
+              list.push(
+                parseCloudUserProfile(
+                  docSnap.id,
+                  d,
+                  emailStr,
+                  String(d.displayName ?? emailStr.split('@')[0] ?? 'Tanpa Nama'),
+                  isRowBootstrap
+                )
+              );
             });
             list.sort((a, b) => a.email.localeCompare(b.email));
             setCloudUsers(list);
@@ -903,6 +1071,214 @@ export function AttendanceProvider({ children }: { children: React.ReactNode }) 
       }
     },
     [firebaseUser, cloudProfile]
+  );
+
+  const submitProfileOnboarding = useCallback(
+    async (payload: {
+      name: string;
+      niy: string;
+      role: string;
+      unit: UnitKerja;
+      requestedRoleAccess: Exclude<AccessRole, 'Admin Utama'>;
+    }): Promise<{ ok: boolean; message: string }> => {
+      if (!firebaseUser?.emailVerified) {
+        return { ok: false, message: 'Sesi login Google tidak ditemukan. Silakan masuk ulang.' };
+      }
+      const cleanName = clampStr(payload.name, 140);
+      const cleanDisplayName = clampStr(payload.name, 120);
+      const cleanNiy = clampStr(payload.niy, 40);
+      const cleanRole = clampStr(payload.role, 100);
+      if (!cleanName || !cleanNiy || !cleanRole) {
+        return { ok: false, message: 'Nama lengkap, NIY/NIP, dan jabatan wajib diisi.' };
+      }
+      try {
+        await updateDoc(doc(db, 'users', firebaseUser.uid), {
+          displayName: cleanDisplayName,
+          requestedName: cleanName,
+          requestedNiy: cleanNiy,
+          requestedRole: cleanRole,
+          requestedUnit: payload.unit,
+          requestedRoleAccess: payload.requestedRoleAccess,
+          profileStatus: 'pending',
+          updatedAt: serverTimestamp(),
+        });
+        setCloudProfile((prev) =>
+          prev
+            ? {
+                ...prev,
+                displayName: cleanDisplayName,
+                requestedName: cleanName,
+                requestedNiy: cleanNiy,
+                requestedRole: cleanRole,
+                requestedUnit: payload.unit,
+                requestedRoleAccess: payload.requestedRoleAccess,
+                profileStatus: 'pending',
+              }
+            : prev
+        );
+        return {
+          ok: true,
+          message: 'Pengajuan profil berhasil dikirim dan menunggu persetujuan Admin Utama.',
+        };
+      } catch (err) {
+        handleFirestoreError(err, OperationType.UPDATE, `users/${firebaseUser.uid}`);
+        return { ok: false, message: 'Gagal mengirim pengajuan profil. Silakan coba kembali.' };
+      }
+    },
+    [firebaseUser]
+  );
+
+  const approveCloudUser = useCallback(
+    async (
+      targetUid: string,
+      access: AccessRole,
+      linkStaffId: string
+    ): Promise<{ ok: boolean; message: string }> => {
+      if (!firebaseUser?.emailVerified || cloudProfile?.access !== 'Admin Utama') {
+        return { ok: false, message: 'Hanya Admin Utama yang dapat menyetujui akun.' };
+      }
+      const target = cloudUsers.find((u) => u.uid === targetUid);
+      if (!target) {
+        return { ok: false, message: 'Akun Google tidak ditemukan.' };
+      }
+      const finalName = clampStr(target.requestedName || target.displayName || target.email.split('@')[0], 140);
+      const finalNiy = clampStr(target.requestedNiy || '—', 40, '—');
+      const finalRole = clampStr(
+        target.requestedRole ||
+          (access === 'Direktur Pendidikan'
+            ? 'Direktur Pendidikan'
+            : access === 'Pemantau'
+            ? 'Kepala Sekolah'
+            : access === 'Admin Utama'
+            ? 'Operator Sekolah'
+            : 'Guru / Staf'),
+        100
+      );
+      const finalUnit: UnitKerja =
+        target.requestedUnit ||
+        (access === 'Direktur Pendidikan'
+          ? 'Yayasan'
+          : access === 'Admin Utama'
+          ? 'Tata Usaha'
+          : 'Guru');
+
+      try {
+        let resolvedStaffId = '';
+        if (linkStaffId && linkStaffId !== '__create__') {
+          resolvedStaffId = safeId(linkStaffId, 'staff');
+          await updateDoc(doc(db, 'staff', resolvedStaffId), {
+            ownerUid: targetUid,
+            access,
+            updatedAt: serverTimestamp(),
+          });
+        } else if (target.staffId) {
+          resolvedStaffId = safeId(target.staffId, 'staff');
+          await updateDoc(doc(db, 'staff', resolvedStaffId), {
+            ownerUid: targetUid,
+            access,
+            updatedAt: serverTimestamp(),
+          });
+        } else {
+          resolvedStaffId = safeId(`staff-${targetUid.slice(0, 12)}-${Date.now()}`, 'staff');
+          const slug = finalName
+            .replace(/^(Ustadzah|Ustadz|Moh\.|Hj\.|H\.)\s+/i, '')
+            .replace(/,.*$/, '')
+            .trim()
+            .toLowerCase()
+            .replace(/[^a-z0-9\s]/g, '')
+            .split(/\s+/)
+            .slice(0, 2)
+            .join('.');
+          const sc = stateRef.current.scheduleConfig;
+          const newRecord: StaffMember = {
+            id: resolvedStaffId,
+            name: finalName,
+            username: clampStr(slug || target.email.split('@')[0], 80),
+            niy: finalNiy,
+            role: finalRole,
+            unit: finalUnit,
+            access,
+            phone: '—',
+            jamMasuk: `${sc.batasTelat} WITA`,
+            jamPulang: finalUnit === 'Tata Usaha' ? `${sc.jamPulangEnd} WITA` : `${sc.jamPulangStart} WITA`,
+            hadirCount: 0,
+            telatCount: 0,
+            izinCount: 0,
+            lastScan: '—',
+            todayStatus: 'Belum Absen',
+          };
+          await setDoc(doc(db, 'staff', resolvedStaffId), {
+            id: newRecord.id,
+            name: newRecord.name,
+            username: newRecord.username,
+            niy: newRecord.niy,
+            role: newRecord.role,
+            unit: newRecord.unit,
+            access: newRecord.access,
+            jamMasuk: newRecord.jamMasuk,
+            jamPulang: newRecord.jamPulang,
+            hadirCount: 0,
+            telatCount: 0,
+            izinCount: 0,
+            lastScan: '—',
+            todayStatus: 'Belum Absen',
+            ownerUid: targetUid,
+            updatedAt: serverTimestamp(),
+          });
+          await setDoc(doc(db, 'staff', resolvedStaffId, 'private', 'contact'), {
+            phone: '—',
+            ownerUid: targetUid,
+            updatedAt: serverTimestamp(),
+          });
+          staffOwnerMapRef.current[resolvedStaffId] = targetUid;
+        }
+
+        await updateDoc(doc(db, 'users', targetUid), {
+          displayName: clampStr(finalName, 120),
+          access,
+          staffId: resolvedStaffId,
+          profileStatus: 'approved',
+          approvalNote: '',
+          updatedAt: serverTimestamp(),
+        });
+
+        return {
+          ok: true,
+          message: `Akun ${finalName} (${target.email}) telah disetujui sebagai ${access}.`,
+        };
+      } catch (err) {
+        handleFirestoreError(err, OperationType.UPDATE, `users/${targetUid}`);
+        return { ok: false, message: 'Gagal menyetujui akun. Silakan coba kembali.' };
+      }
+    },
+    [firebaseUser, cloudProfile, cloudUsers]
+  );
+
+  const rejectCloudUser = useCallback(
+    async (targetUid: string, note: string): Promise<{ ok: boolean; message: string }> => {
+      if (!firebaseUser?.emailVerified || cloudProfile?.access !== 'Admin Utama') {
+        return { ok: false, message: 'Hanya Admin Utama yang dapat menolak pengajuan.' };
+      }
+      const target = cloudUsers.find((u) => u.uid === targetUid);
+      if (!target) {
+        return { ok: false, message: 'Akun Google tidak ditemukan.' };
+      }
+      try {
+        await updateDoc(doc(db, 'users', targetUid), {
+          profileStatus: 'rejected',
+          approvalNote: clampStr(note, 200, 'Mohon periksa kembali data profil Anda lalu kirim ulang.'),
+          updatedAt: serverTimestamp(),
+        });
+        return {
+          ok: true,
+          message: `Pengajuan ${target.email} dikembalikan untuk diperbaiki.`,
+        };
+      } catch (err) {
+        handleFirestoreError(err, OperationType.UPDATE, `users/${targetUid}`);
+        return { ok: false, message: 'Gagal memperbarui status pengajuan.' };
+      }
+    },
+    [firebaseUser, cloudProfile, cloudUsers]
   );
 
   const updateCloudUserRole = useCallback(
@@ -1121,36 +1497,45 @@ export function AttendanceProvider({ children }: { children: React.ReactNode }) 
       const userDocRef = doc(db, 'users', user.uid);
       const snap = await getDoc(userDocRef);
 
-      let access: AccessRole = isBootstrapAdmin ? 'Admin Utama' : 'Pengguna';
-      let displayName = clampStr(
+      const fallbackDisplayName = clampStr(
         user.displayName || (isBootstrapAdmin ? 'Admin Utama Sekolah' : email.split('@')[0]),
         120
       );
+      let nextProfile: CloudUserProfile;
 
       if (snap.exists()) {
-        const data = snap.data() as Partial<CloudUserProfile>;
-        access =
-          isBootstrapAdmin || data.access === 'Admin Utama'
-            ? 'Admin Utama'
-            : data.access === 'Pemantau'
-            ? 'Pemantau'
-            : 'Pengguna';
-        displayName = clampStr(data.displayName || displayName, 120);
+        nextProfile = parseCloudUserProfile(
+          user.uid,
+          snap.data() as Record<string, unknown>,
+          email,
+          fallbackDisplayName,
+          isBootstrapAdmin
+        );
       } else {
+        const access: AccessRole = isBootstrapAdmin ? 'Admin Utama' : 'Pengguna';
+        const profileStatus: ProfileStatus = isBootstrapAdmin ? 'approved' : 'incomplete';
         await setDoc(userDocRef, {
           uid: user.uid,
           email: clampStr(user.email || email, 200),
-          displayName,
+          displayName: fallbackDisplayName,
           access,
+          profileStatus,
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
         });
+        nextProfile = {
+          uid: user.uid,
+          email: user.email || email,
+          displayName: fallbackDisplayName,
+          access,
+          profileStatus,
+        };
       }
 
       setFirebaseUser(user);
-      setCloudProfile({ uid: user.uid, email: user.email || email, displayName, access });
+      setCloudProfile(nextProfile);
       setIsCloudConnected(true);
-      return { ok: true, access };
+      return { ok: true, access: nextProfile.access };
     } catch (err: unknown) {
       const code = (err as { code?: string })?.code ?? '';
       if (code === 'auth/popup-closed-by-user') {
@@ -1219,9 +1604,18 @@ export function AttendanceProvider({ children }: { children: React.ReactNode }) 
           username: clampStr(s.username, 80),
           niy: clampStr(s.niy, 40),
           role: clampStr(s.role, 100),
-          unit: s.unit === 'Tata Usaha' ? 'Tata Usaha' : 'Guru',
+          unit:
+            s.unit === 'Yayasan'
+              ? 'Yayasan'
+              : s.unit === 'Tata Usaha'
+              ? 'Tata Usaha'
+              : 'Guru',
           access:
-            s.access === 'Admin Utama' || s.access === 'Pemantau' ? s.access : 'Pengguna',
+            s.access === 'Admin Utama' ||
+            s.access === 'Direktur Pendidikan' ||
+            s.access === 'Pemantau'
+              ? s.access
+              : 'Pengguna',
           jamMasuk: clampStr(s.jamMasuk, 20, '07:15 WITA'),
           jamPulang: clampStr(s.jamPulang, 20, '14:30 WITA'),
           hadirCount: Math.min(366, Math.max(0, Math.round(s.hadirCount))),
@@ -1265,10 +1659,17 @@ export function AttendanceProvider({ children }: { children: React.ReactNode }) 
               role:
                 cloudProfile.access === 'Admin Utama'
                   ? 'Operator Sekolah (Admin Utama)'
+                  : cloudProfile.access === 'Direktur Pendidikan'
+                  ? 'Direktur Pendidikan'
                   : cloudProfile.access === 'Pemantau'
                   ? 'Kepala Sekolah'
                   : 'Guru / Staf Sekolah',
-              unit: cloudProfile.access === 'Admin Utama' ? 'Tata Usaha' : 'Guru',
+              unit:
+                cloudProfile.access === 'Direktur Pendidikan'
+                  ? 'Yayasan'
+                  : cloudProfile.access === 'Admin Utama'
+                  ? 'Tata Usaha'
+                  : 'Guru',
               access: cloudProfile.access,
               phone: '—',
               jamMasuk: `${state.scheduleConfig.batasTelat} WITA`,
@@ -1518,7 +1919,9 @@ export function AttendanceProvider({ children }: { children: React.ReactNode }) 
 
       if (
         firebaseUser?.emailVerified &&
-        (cloudProfile?.access === 'Admin Utama' || cloudProfile?.access === 'Pemantau')
+        (cloudProfile?.access === 'Admin Utama' ||
+          cloudProfile?.access === 'Direktur Pendidikan' ||
+          cloudProfile?.access === 'Pemantau')
       ) {
         void updateDoc(doc(db, 'leave_requests', safeId(id, 'leave')), {
           status,
@@ -1714,10 +2117,17 @@ export function AttendanceProvider({ children }: { children: React.ReactNode }) 
           role:
             cloudProfile.access === 'Admin Utama'
               ? 'Operator Sekolah (Admin Utama)'
+              : cloudProfile.access === 'Direktur Pendidikan'
+              ? 'Direktur Pendidikan'
               : cloudProfile.access === 'Pemantau'
               ? 'Kepala Sekolah'
               : 'Guru / Staf Sekolah',
-          unit: cloudProfile.access === 'Admin Utama' ? 'Tata Usaha' : 'Guru',
+          unit:
+            cloudProfile.access === 'Direktur Pendidikan'
+              ? 'Yayasan'
+              : cloudProfile.access === 'Admin Utama'
+              ? 'Tata Usaha'
+              : 'Guru',
           access: cloudProfile.access,
           phone: '—',
           jamMasuk: `${state.scheduleConfig.batasTelat} WITA`,
@@ -1805,6 +2215,13 @@ export function AttendanceProvider({ children }: { children: React.ReactNode }) 
         isCloudConnected,
         cloudSyncBusy,
         cloudUsers,
+        cloudProfile,
+        needsProfileCompletion: Boolean(
+          firebaseUser?.emailVerified &&
+            cloudProfile &&
+            cloudProfile.access !== 'Admin Utama' &&
+            cloudProfile.profileStatus !== 'approved'
+        ),
         cloudActiveQrCode: cloudActiveQr?.sessionCode ?? null,
         qrRotationSeconds: QR_ROTATION_SECONDS,
         setKioskSession,
@@ -1815,6 +2232,9 @@ export function AttendanceProvider({ children }: { children: React.ReactNode }) 
         loginEmployee,
         loginWithGoogle,
         logoutEmployee,
+        submitProfileOnboarding,
+        approveCloudUser,
+        rejectCloudUser,
         seedCloudDemoData,
         updateCloudUserRole,
         recordEmployeeScan,

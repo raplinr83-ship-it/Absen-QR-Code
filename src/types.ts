@@ -1,6 +1,8 @@
-export type UnitKerja = 'Guru' | 'Tata Usaha';
+export type UnitKerja = 'Guru' | 'Tata Usaha' | 'Yayasan';
 
-export type AccessRole = 'Pengguna' | 'Pemantau' | 'Admin Utama';
+export type AccessRole = 'Pengguna' | 'Pemantau' | 'Direktur Pendidikan' | 'Admin Utama';
+
+export type ProfileStatus = 'incomplete' | 'pending' | 'approved' | 'rejected';
 
 export type AttendanceStatus = 'Tepat Waktu' | 'Terlambat' | 'Tugas Dinas' | 'Izin Sakit' | 'Izin Pribadi' | 'Belum Absen';
 

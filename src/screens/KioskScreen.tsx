@@ -1,8 +1,10 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import { SMOOTH_EASE, SMOOTH_SPRING } from '../components/motion';
+import { ParallaxLayer } from '../components/ParallaxLayer';
 import { QrMatrixSvg } from '../components/QrMatrixSvg';
 import { SchoolLogo } from '../components/SchoolLogo';
+import { ScrollReveal } from '../components/ScrollReveal';
 import { useAttendance } from '../context/AttendanceContext';
 import { KioskTheme, UnitKerja } from '../types';
 import { playScanChime } from '../utils/audioChime';
@@ -130,6 +132,7 @@ export function KioskScreen() {
 
   const guruCount = staffList.filter((s) => s.unit === 'Guru').length;
   const tuCount = staffList.filter((s) => s.unit === 'Tata Usaha').length;
+  const yayasanCount = staffList.filter((s) => s.unit === 'Yayasan').length;
   const realTotal = staffList.length;
   const presentNames = new Set(
     kioskLogs.map((l) => l.name.toLowerCase())
@@ -407,7 +410,9 @@ export function KioskScreen() {
         <main className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start flex-1">
           {/* Kolom Kiri: Kartu QR Code Dinamis */}
           <section className="lg:col-span-5">
-            <article className={`rounded-xl p-gutter-lg shadow-sm flex flex-col gap-gutter-md ${qrCardClass}`}>
+            <ParallaxLayer offset={14}>
+              <ScrollReveal>
+                <article className={`rounded-xl p-gutter-lg shadow-sm flex flex-col gap-gutter-md ${qrCardClass}`}>
               <header className="flex flex-col gap-gutter-xs text-center">
                 <div className="inline-flex items-center justify-center gap-gutter-xs self-center px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container mb-gutter-xs">
                   <span className="material-symbols-outlined text-label-sm" aria-hidden="true">
@@ -574,15 +579,18 @@ export function KioskScreen() {
                 </span>
                 <span className="font-body text-label-sm">Lokasi: Dewan Guru</span>
               </footer>
-            </article>
+              </article>
+              </ScrollReveal>
+            </ParallaxLayer>
           </section>
 
           {/* Kolom Kanan: Ringkasan Kehadiran & Log Terbaru */}
           <section className="lg:col-span-7 flex flex-col gap-gutter-lg">
             {/* Ringkasan 3 Metrik */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md items-stretch">
+            <ScrollReveal delay={0.08}>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md items-stretch">
               <article
-                className={`h-full rounded-lg p-gutter-md flex flex-col justify-between gap-gutter-sm ${metricCardClass}`}
+                className={`hover-card h-full rounded-lg p-gutter-md flex flex-col justify-between gap-gutter-sm ${metricCardClass}`}
               >
                 <div className="flex items-center justify-between gap-gutter-xs">
                   <span
@@ -615,12 +623,13 @@ export function KioskScreen() {
                     }`}
                   >
                     {guruCount} Guru • {tuCount} TU
+                    {yayasanCount > 0 ? ` • ${yayasanCount} Yayasan` : ''}
                   </span>
                 </div>
               </article>
 
               <article
-                className={`h-full rounded-lg p-gutter-md flex flex-col justify-between gap-gutter-sm ${metricCardClass}`}
+                className={`hover-card h-full rounded-lg p-gutter-md flex flex-col justify-between gap-gutter-sm ${metricCardClass}`}
               >
                 <div className="flex items-center justify-between gap-gutter-xs">
                   <span
@@ -666,7 +675,7 @@ export function KioskScreen() {
               </article>
 
               <article
-                className={`h-full rounded-lg p-gutter-md flex flex-col justify-between gap-gutter-sm ${metricCardClass}`}
+                className={`hover-card h-full rounded-lg p-gutter-md flex flex-col justify-between gap-gutter-sm ${metricCardClass}`}
               >
                 <div className="flex items-center justify-between gap-gutter-xs">
                   <span
@@ -706,10 +715,12 @@ export function KioskScreen() {
                   </span>
                 </div>
               </article>
-            </div>
+              </div>
+            </ScrollReveal>
 
             {/* Panel Log Kehadiran Terbaru */}
-            <article className={`rounded-xl p-gutter-lg shadow-sm flex flex-col gap-gutter-md ${tableCardClass}`}>
+            <ScrollReveal delay={0.14}>
+              <article className={`rounded-xl p-gutter-lg shadow-sm flex flex-col gap-gutter-md ${tableCardClass}`}>
               <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-sm">
                 <div className="flex flex-col gap-gutter-xs">
                   <h2
@@ -738,7 +749,7 @@ export function KioskScreen() {
                   role="group"
                   aria-label="Filter peran"
                 >
-                  {(['semua', 'Guru', 'Tata Usaha'] as const).map((unit) => {
+                  {(['semua', 'Guru', 'Tata Usaha', 'Yayasan'] as const).map((unit) => {
                     const active = roleFilter === unit;
                     return (
                       <button
@@ -909,7 +920,8 @@ export function KioskScreen() {
                   </tbody>
                 </table>
               </div>
-            </article>
+              </article>
+            </ScrollReveal>
           </section>
         </main>
       </div>
